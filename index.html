@@ -90,7 +90,7 @@
   gtag('config', 'G-QRKTV648YV');
 </script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-QRKTV648YV"></script>
-<link rel="stylesheet" href="/assets/site.css?v=3">
+<link rel="stylesheet" href="/assets/site.css?v=4">
 </head>
 <body>
 
@@ -387,6 +387,14 @@
     </div>
     <button type="submit">Enviar mensagem</button>
   </form>
+
+  <div class="form-thanks" id="formThanks" hidden>
+    <div class="ok-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+    <h4 id="thanksTitle">Obrigado!</h4>
+    <p>Abrimos o WhatsApp em uma nova aba com a sua mensagem pronta. É só enviar por lá que a gente responde.<br>Se a aba não abriu, use o botão abaixo.</p>
+    <a class="thanks-wa" id="thanksWa" href="https://wa.me/5532999959855" target="_blank" rel="noopener">Abrir WhatsApp</a>
+    <button type="button" class="thanks-again" id="thanksAgain">Enviar outra mensagem</button>
+  </div>
 </section>
 
 <footer>
@@ -482,17 +490,29 @@
   }, { threshold: 0.5 });
   counters.forEach(el => counterObserver.observe(el));
 
-  // Contact form -> WhatsApp
+  // Contact form -> WhatsApp + confirmação na tela
   const form = document.getElementById('contactForm');
   if (form) {
+    const thanks = document.getElementById('formThanks');
     form.addEventListener('submit', function(e) {
       e.preventDefault();
       const name = document.getElementById('c-name').value.trim();
       const contact = document.getElementById('c-contact').value.trim();
       const message = document.getElementById('c-message').value.trim();
       const text = `Olá! Meu nome é ${name} (${contact}). ${message}`;
+      const url = 'https://wa.me/5532999959855?text=' + encodeURIComponent(text);
       if (typeof gtag === 'function') gtag('event', 'generate_lead', { method: 'formulario_contato' });
-      window.open('https://wa.me/5532999959855?text=' + encodeURIComponent(text), '_blank');
+      window.open(url, '_blank');
+      document.getElementById('thanksTitle').textContent = name ? 'Obrigado, ' + name.split(' ')[0] + '!' : 'Obrigado!';
+      document.getElementById('thanksWa').href = url;
+      form.hidden = true;
+      thanks.hidden = false;
+      thanks.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    document.getElementById('thanksAgain').addEventListener('click', function() {
+      form.reset();
+      thanks.hidden = true;
+      form.hidden = false;
     });
   }
 
