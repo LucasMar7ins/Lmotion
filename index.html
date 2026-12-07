@@ -581,13 +581,7 @@
     });
   }
 
-  // Rastreamento de cliques em links do WhatsApp (inclui os gerados dinamicamente, como o do diagnóstico)
-  document.addEventListener('click', function(e) {
-    const link = e.target.closest('a[href*="wa.me"]');
-    if (link && typeof gtag === 'function') {
-      gtag('event', 'contato_whatsapp', { link_texto: (link.textContent || '').trim().slice(0, 50) });
-    }
-  });
+  // Cliques em WhatsApp, Instagram etc. são rastreados por /assets/track.js
 
   // Diagnóstico rápido
   (function() {
@@ -707,5 +701,6 @@
 </script>
 
 <script src="/assets/consent.js" defer></script>
+<script src="/assets/track.js" defer></script>
 </body>
 </html>
