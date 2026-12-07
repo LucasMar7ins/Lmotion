@@ -613,3 +613,4 @@
     .case-views{font-size:1.1rem;}
     .case-caption{font-size:0.72rem;}
   }
+  .svc-also{text-align:center;color:var(--gray);font-size:0.95rem;max-width:620px;margin:28px auto 0;}
