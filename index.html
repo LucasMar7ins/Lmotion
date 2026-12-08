@@ -107,7 +107,7 @@
   gtag('config', 'G-QRKTV648YV');
 </script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-QRKTV648YV"></script>
-<link rel="stylesheet" href="/assets/site.css?v=9">
+<link rel="stylesheet" href="/assets/site.css?v=10">
 </head>
 <body>
 
@@ -299,11 +299,11 @@
     </div>
     <div class="case-videos">
       <a class="case-video" href="https://www.tiktok.com/@barbearia.gustavo5/video/7623962503101320469" target="_blank" rel="noopener">
-        <img src="assets/gustavo-viral-1.webp" alt="Vídeo da Barbearia Gustavo Fonseca sobre minoxidil, 36,7 mil visualizações no TikTok" width="540" height="675" loading="lazy">
+        <video class="case-loop" muted loop playsinline preload="none" poster="assets/gustavo-viral-1.webp" data-src="assets/gustavo-viral-1.mp4" width="540" height="675" aria-label="Vídeo da Barbearia Gustavo Fonseca sobre minoxidil, 36,7 mil visualizações no TikTok"></video>
         <span class="cv-meta"><span class="case-views"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>36,7 mil</span><span class="case-caption">3 dias após criar o perfil</span></span>
       </a>
       <a class="case-video" href="https://www.tiktok.com/@barbearia.gustavo5/video/7633212120544382215" target="_blank" rel="noopener">
-        <img src="assets/gustavo-viral-2.webp" alt="Vídeo da Barbearia Gustavo Fonseca sobre os cortes mais pedidos, 40,7 mil visualizações no TikTok" width="540" height="675" loading="lazy">
+        <video class="case-loop" muted loop playsinline preload="none" poster="assets/gustavo-viral-2.webp" data-src="assets/gustavo-viral-2.mp4" width="540" height="675" aria-label="Vídeo da Barbearia Gustavo Fonseca sobre os cortes mais pedidos, 40,7 mil visualizações no TikTok"></video>
         <span class="cv-meta"><span class="case-views"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>40,7 mil</span><span class="case-caption">Menos de 1 mês de perfil</span></span>
       </a>
     </div>
@@ -582,6 +582,24 @@
   }
 
   // Cliques em WhatsApp, Instagram etc. são rastreados por /assets/track.js
+
+  // Case: vídeos em loop, sem som, carregados só quando a seção aparece
+  (function () {
+    var vids = document.querySelectorAll('video.case-loop');
+    if (!vids.length) return;
+    var reduz = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduz || !('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        var v = en.target;
+        if (en.isIntersecting) {
+          if (!v.src) { v.src = v.dataset.src; }
+          var p = v.play(); if (p && p.catch) p.catch(function () {});
+        } else if (!v.paused) { v.pause(); }
+      });
+    }, { rootMargin: '200px 0px', threshold: 0.1 });
+    vids.forEach(function (v) { io.observe(v); });
+  })();
 
   // Diagnóstico rápido
   (function() {
