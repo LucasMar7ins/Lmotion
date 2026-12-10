@@ -1,3 +1,6 @@
+// Impede que o portal seja aberto dentro de outro site (clickjacking)
+if (window.top !== window.self) { window.top.location = window.self.location.href; }
+
 // Configuração do projeto Firebase "Lmotion"
 // Estes valores são públicos por natureza (não são senhas) — é assim que o Firebase
 // identifica o projeto no navegador. A segurança real fica nas Regras do Firestore.
