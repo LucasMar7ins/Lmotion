@@ -222,6 +222,10 @@
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/></svg>
             Sobre o negócio
           </a>
+          <a href="#" id="btnBoasVindasPerfil" class="btn btn-outline" target="_blank" rel="noopener" style="white-space:nowrap;text-decoration:none;display:none;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>
+            Enviar boas-vindas
+          </a>
           <button class="btn btn-outline" id="btnExcluirCliente" style="color:var(--red, #e5484d);border-color:rgba(229,72,77,0.4);white-space:nowrap;">Excluir cliente</button>
         </div>
       </div>
@@ -1856,8 +1860,7 @@ document.getElementById('btnAddCliente').addEventListener('click', async () => {
     document.getElementById('clDiaVencimento').value = '';
     document.getElementById('cadastroClienteModal').style.display = 'none';
     msg.className = 'success-msg';
-    msg.textContent = 'Cliente cadastrado! Email de acesso enviado.';
-    setTimeout(() => msg.textContent = '', 4000);
+    mostrarBoasVindasWhatsapp(msg, nome, whatsapp);
   } catch (err) {
     msg.className = 'error-msg';
     if (err.code === 'auth/email-already-in-use') msg.textContent = 'Já existe uma conta com esse email.';
@@ -1868,6 +1871,38 @@ document.getElementById('btnAddCliente').addEventListener('click', async () => {
     btn.textContent = 'Cadastrar cliente';
   }
 });
+
+// Mensagem de boas-vindas pronta para enviar no WhatsApp do cliente logo após o cadastro.
+function textoBoasVindasCliente(nome) {
+  const primeiro = (nome || '').trim().split(/\s+/)[0] || '';
+  return `Oi${primeiro ? ', ' + primeiro : ''}! Boas-vindas à Lmotion 🎬
+
+Acabamos de criar o seu acesso ao nosso portal. É lá que você acompanha os seus vídeos, aprova os conteúdos e vê as datas de gravação.
+
+1. Você vai receber um e-mail para criar a sua senha (confere também a caixa de spam).
+2. Depois é só entrar em lmotion.com.br/portal
+3. Preencha a aba "Sobre o negócio". Leva uns 5 minutos e é com essas respostas que a gente planeja o seu conteúdo.
+
+Qualquer dúvida, é só chamar aqui!`;
+}
+
+function mostrarBoasVindasWhatsapp(msg, nome, whatsapp) {
+  const numero = formatarNumeroWhatsapp(whatsapp);
+  if (!numero) {
+    msg.textContent = 'Cliente cadastrado! E-mail de acesso enviado. Sem WhatsApp no cadastro, então envie as boas-vindas manualmente.';
+    setTimeout(() => { msg.textContent = ''; }, 8000);
+    return;
+  }
+  const link = 'https://wa.me/' + numero + '?text=' + encodeURIComponent(textoBoasVindasCliente(nome));
+  msg.innerHTML = `<span>Cliente cadastrado! E-mail de acesso enviado.</span>
+    <a href="${link}" target="_blank" rel="noopener" id="btnBoasVindasWhats" style="display:inline-flex;align-items:center;gap:6px;margin-left:12px;padding:8px 14px;border-radius:8px;background:#25d366;color:#0a0a0a;font-weight:700;font-size:0.85rem;text-decoration:none;">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.03c-.24.68-1.42 1.3-1.96 1.38-.5.07-1.13.1-1.82-.12-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.17-4.94-4.36-.14-.19-1.18-1.57-1.18-3s.75-2.13 1.02-2.42c.27-.29.58-.36.78-.36h.56c.18 0 .42-.07.66.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.5-.14.14-.29.3-.13.59.17.29.74 1.22 1.59 1.97 1.09.97 2.01 1.27 2.3 1.42.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.7-.17 1.38z"/></svg>
+      Enviar boas-vindas no WhatsApp
+    </a>`;
+  document.getElementById('btnBoasVindasWhats').addEventListener('click', () => {
+    setTimeout(() => { msg.innerHTML = ''; }, 1500);
+  });
+}
 
 // --- CADASTRAR DESIGNER ---
 let designersCache = {};
@@ -2564,6 +2599,12 @@ function abrirPerfilCliente(uid) {
   document.getElementById('perfilEditEmpresa').value = c.empresa || '';
   document.getElementById('perfilEditEmail').value = c.email || '';
   document.getElementById('perfilEditWhatsapp').value = c.whatsapp || '';
+  const btnBV = document.getElementById('btnBoasVindasPerfil');
+  const numeroBV = formatarNumeroWhatsapp(c.whatsapp);
+  if (btnBV) {
+    btnBV.style.display = numeroBV ? '' : 'none';
+    btnBV.href = numeroBV ? 'https://wa.me/' + numeroBV + '?text=' + encodeURIComponent(textoBoasVindasCliente(c.nome)) : '#';
+  }
   document.getElementById('perfilEditValorCombinado').value = c.valorCombinado || '';
   document.getElementById('perfilEditDiaVencimento').value = c.diaVencimento || '';
   document.getElementById('perfilEditResumo').value = c.resumo || '';
