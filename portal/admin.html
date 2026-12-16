@@ -15,6 +15,29 @@
 <link rel="icon" type="image/png" href="../assets/favicon.png">
 <title>Portal Lmotion — Admin</title>
 <link rel="stylesheet" href="style.css?v=25">
+<style>
+  .msg-config{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;margin-bottom:22px}
+  .msg-config .field{flex:1;min-width:260px;margin:0}
+  .msg-vars{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 20px}
+  .msg-vars span{font-size:0.75rem;padding:4px 9px;border-radius:20px;background:rgba(116,21,247,0.14);color:#c4a3ff;border:1px solid rgba(116,21,247,0.35);font-family:Consolas,monospace}
+  .msg-grupo{font-size:0.72rem;color:var(--purple-light);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin:24px 0 10px}
+  .msg-card{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;background:var(--black-card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;margin-bottom:12px}
+  .msg-card h4{font-size:0.98rem;margin:0 0 3px}
+  .msg-card .onde{font-size:0.78rem;color:var(--gray);margin-bottom:10px}
+  .msg-card textarea{width:100%;min-height:120px;background:#0f0f0f;border:1px solid var(--border);border-radius:10px;color:var(--white);padding:11px 12px;font:inherit;font-size:0.86rem;line-height:1.5;resize:vertical}
+  .msg-card .msg-reset{background:none;border:none;color:var(--gray);font-size:0.78rem;cursor:pointer;padding:0;margin-top:8px}
+  .msg-card .msg-reset:hover{color:var(--white)}
+  .msg-wa{background:#0b141a;border-radius:12px;padding:16px;display:flex;flex-direction:column}
+  .msg-wa .lbl{font-size:0.7rem;color:#8696a0;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.8px}
+  .msg-wa .bolha{align-self:flex-end;max-width:94%;background:#005c4b;color:#e9edef;border-radius:10px 2px 10px 10px;padding:8px 10px;font-size:0.84rem;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+  .msg-menu{position:relative;display:inline-block}
+  .msg-menu-lista{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:50;min-width:250px;background:#141414;border:1px solid var(--border);border-radius:10px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,0.5)}
+  .msg-menu.aberto .msg-menu-lista{display:block}
+  .msg-menu-lista a{display:block;padding:9px 12px;border-radius:7px;color:var(--white);font-size:0.86rem;text-decoration:none}
+  .msg-menu-lista a:hover{background:rgba(116,21,247,0.18)}
+  .grav-lembrete{display:inline-flex;align-items:center;gap:5px;margin-top:8px;padding:5px 10px;border-radius:7px;background:rgba(37,211,102,0.12);border:1px solid rgba(37,211,102,0.35);color:#25D366;font-size:0.75rem;font-weight:600;text-decoration:none}
+  @media(max-width:800px){.msg-card{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 
@@ -59,6 +82,7 @@
     <div class="nav-item" data-tab="pagamentos">Pagamentos</div>
     <div class="nav-item" data-tab="contratos">Contratos</div>
     <div class="nav-item" data-tab="design">Design</div>
+    <div class="nav-item" data-tab="mensagens">Mensagens</div>
 
     <div class="logout">
       <button class="btn btn-outline btn-block" id="btnSair">Sair</button>
@@ -222,10 +246,13 @@
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/></svg>
             Sobre o negócio
           </a>
-          <a href="#" id="btnBoasVindasPerfil" class="btn btn-outline" target="_blank" rel="noopener" style="white-space:nowrap;text-decoration:none;display:none;">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>
-            Enviar boas-vindas
-          </a>
+          <div class="msg-menu" id="msgMenuPerfil" style="display:none;">
+            <button type="button" class="btn btn-outline" id="btnMsgMenuPerfil" style="white-space:nowrap;" aria-haspopup="true" aria-expanded="false">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>
+              Mensagens &#9662;
+            </button>
+            <div class="msg-menu-lista" id="msgMenuPerfilLista"></div>
+          </div>
           <button class="btn btn-outline" id="btnExcluirCliente" style="color:var(--red, #e5484d);border-color:rgba(229,72,77,0.4);white-space:nowrap;">Excluir cliente</button>
         </div>
       </div>
@@ -574,6 +601,19 @@
       </div>
 
       <div id="listaDuvidasAdmin"><div class="empty-state">Carregando...</div></div>
+    </section>
+
+    <!-- MENSAGENS (biblioteca de textos do WhatsApp) -->
+    <section class="tab-section" id="tab-mensagens">
+      <h2>Mensagens</h2>
+      <p class="page-sub">Os textos que os botões de WhatsApp do portal usam. Edite aqui e todos os botões passam a usar a versão nova. A prévia ao lado mostra como chega para o cliente.</p>
+      <div class="msg-config">
+        <div class="field"><label for="msgLinkAvaliacao">Link de avaliação no Google</label><input id="msgLinkAvaliacao" type="url" placeholder="https://g.page/r/.../review"></div>
+        <button class="btn" id="btnSalvarMensagens">Salvar alterações</button>
+      </div>
+      <p class="success-msg" id="mensagensMsg" style="margin:-10px 0 14px;"></p>
+      <div class="msg-vars"><span>{nome}</span><span>{empresa}</span><span>{video}</span><span>{data}</span><span>{horario}</span><span>{endereco}</span><span>{valor}</span><span>{portal}</span><span>{avaliacao}</span></div>
+      <div id="msgLista"></div>
     </section>
 
     <!-- DESIGN -->
@@ -1089,6 +1129,9 @@ auth.onAuthStateChanged(async (user) => {
     window.location.href = doc.exists && doc.data().tipo === 'designer' ? 'designer.html' : 'cliente.html';
     return;
   }
+  const cfgMsg = doc.data().mensagensConfig;
+  if (cfgMsg) msgConfig = { textos: cfgMsg.textos || {}, linkAvaliacao: cfgMsg.linkAvaliacao || MSG_LINK_AVALIACAO_PADRAO };
+  renderMensagensAdmin();
 
   carregarClientes();
   carregarVideosAdmin();
@@ -1872,18 +1915,149 @@ document.getElementById('btnAddCliente').addEventListener('click', async () => {
   }
 });
 
-// Mensagem de boas-vindas pronta para enviar no WhatsApp do cliente logo após o cadastro.
-function textoBoasVindasCliente(nome) {
-  const primeiro = (nome || '').trim().split(/\s+/)[0] || '';
-  return `Oi${primeiro ? ', ' + primeiro : ''}! Boas-vindas à Lmotion 🎬
+// --- BIBLIOTECA DE MENSAGENS DO WHATSAPP (aba Mensagens) ---
+const MSG_PADRAO = {
+  boasVindas: `Oi, {nome}! Boas-vindas à Lmotion 🎬
 
 Acabamos de criar o seu acesso ao nosso portal. É lá que você acompanha os seus vídeos, aprova os conteúdos e vê as datas de gravação.
 
 1. Você vai receber um e-mail para criar a sua senha (confere também a caixa de spam).
-2. Depois é só entrar em lmotion.com.br/portal
+2. Depois é só entrar em {portal}
 3. Preencha a aba "Sobre o negócio". Leva uns 5 minutos e é com essas respostas que a gente planeja o seu conteúdo.
 
-Qualquer dúvida, é só chamar aqui!`;
+Qualquer dúvida, é só chamar aqui!`,
+  pedidoNegocio: `Oi, {nome}! Para a gente planejar o seu conteúdo do jeito certo, falta só você preencher a aba "Sobre o negócio" no portal. Leva uns 5 minutos 😉
+
+{portal}`,
+  lembreteGravacao: `Oi, {nome}! Passando para lembrar da sua gravação com a Lmotion 🎬
+
+📅 {data} às {horario}
+📍 {endereco}
+
+Qualquer imprevisto, avisa a gente com antecedência. Até lá!`,
+  videoNovo: `Oi, {nome}! Tem vídeo novo esperando por você no portal 🎬 Dá uma olhada e aprova por lá quando puder:
+
+{portal}`,
+  cobrarAprovacao: `Oi, {nome}! O vídeo "{video}" está previsto para ir ao ar dia {data} e ainda está esperando a sua aprovação no portal. Consegue dar uma olhada?
+
+{portal}`,
+  cobrarAprovacaoSemData: `Oi, {nome}! O vídeo "{video}" ainda está esperando a sua aprovação no portal. Consegue dar uma olhada quando puder?
+
+{portal}`,
+  lembretePostar: `Oi, {nome}! Hoje é dia de postar o vídeo "{video}" 🚀 Qualquer dúvida, é só chamar a gente!`,
+  pagamentoPendente: `Oi, {nome}! Passando para lembrar do pagamento de {valor}, com vencimento em {data}. Qualquer dúvida, é só chamar a gente!`,
+  avaliacaoGoogle: `Oi, {nome}! A gente fica muito feliz de ter você com a gente 💜
+
+Se você está gostando do nosso trabalho, uma avaliação no Google ajuda muito a Lmotion a crescer. Leva menos de 1 minuto:
+
+{avaliacao}
+
+Muito obrigado!`,
+  agradecimento: `Oi, {nome}! Passando só para agradecer pela parceria 💜 É muito bom ver o seu conteúdo crescendo junto com a gente. Conta com a Lmotion para o que precisar!`
+};
+
+const MSG_INFO = [
+  { key: 'boasVindas', grupo: 'Começo', titulo: 'Boas-vindas', onde: 'Ao cadastrar o cliente e no perfil dele (botão Mensagens)' },
+  { key: 'pedidoNegocio', grupo: 'Começo', titulo: 'Pedido do "Sobre o negócio"', onde: 'No perfil do cliente (botão Mensagens), enquanto ele não responder' },
+  { key: 'lembreteGravacao', grupo: 'Gravação', titulo: 'Lembrete de gravação', onde: 'Na aba Gravação, nas gravações marcadas' },
+  { key: 'videoNovo', grupo: 'Vídeos', titulo: 'Vídeo novo no portal', onde: 'Ao entregar um vídeo' },
+  { key: 'cobrarAprovacao', grupo: 'Vídeos', titulo: 'Cobrar aprovação (com data de postagem)', onde: 'No vídeo que está esperando aprovação' },
+  { key: 'cobrarAprovacaoSemData', grupo: 'Vídeos', titulo: 'Cobrar aprovação (sem data de postagem)', onde: 'No vídeo que está esperando aprovação e ainda não tem data' },
+  { key: 'lembretePostar', grupo: 'Vídeos', titulo: 'Lembrete do dia de postar', onde: 'No calendário do cliente, no dia da postagem' },
+  { key: 'pagamentoPendente', grupo: 'Financeiro', titulo: 'Pagamento pendente', onde: 'Na aba Pagamentos, nos pagamentos atrasados' },
+  { key: 'avaliacaoGoogle', grupo: 'Relacionamento', titulo: 'Pedido de avaliação no Google', onde: 'No perfil do cliente (botão Mensagens)' },
+  { key: 'agradecimento', grupo: 'Relacionamento', titulo: 'Agradecimento', onde: 'No perfil do cliente (botão Mensagens)' }
+];
+
+const MSG_LINK_AVALIACAO_PADRAO = 'https://g.page/r/CXc3IFuoJb3lEBM/review';
+let msgConfig = { textos: {}, linkAvaliacao: MSG_LINK_AVALIACAO_PADRAO };
+
+// Monta o texto final: troca os marcadores e limpa trechos de campos vazios ("de {valor}", "às {horario}").
+function msgTexto(key, vars, textoForcado) {
+  const v = Object.assign({ portal: 'lmotion.com.br/portal', avaliacao: msgConfig.linkAvaliacao || MSG_LINK_AVALIACAO_PADRAO }, vars || {});
+  Object.keys(v).forEach(k => { v[k] = (v[k] === undefined || v[k] === null) ? '' : String(v[k]).trim(); });
+  if (v.nome) v.nome = v.nome.split(/\s+/)[0];
+  let t = textoForcado !== undefined ? textoForcado : ((msgConfig.textos && msgConfig.textos[key]) || MSG_PADRAO[key] || '');
+  t = t.replace(/ (de|às|em) \{(\w+)\}/g, (m, prep, k) => (v[k] ? ' ' + prep + ' ' + v[k] : ''));
+  t = t.replace(/\{(\w+)\}/g, (m, k) => v[k] || '');
+  t = t.replace(/^Oi, !/, 'Oi!');
+  t = t.replace(/^[^\p{L}\p{N}\n]+$/gmu, '');
+  return t.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+function msgLinkWhatsapp(numeroFormatado, key, vars) {
+  if (!numeroFormatado) return '';
+  return 'https://wa.me/' + numeroFormatado + '?text=' + encodeURIComponent(msgTexto(key, vars));
+}
+
+const MSG_EXEMPLO = { nome: 'Renato', empresa: 'Dr. Renato Carrara', video: '3 erros que atrasam sua recuperação', data: '18/12/2026', horario: '14:00', endereco: 'Estúdio Lmotion', valor: 'R$ 1.000,00' };
+
+function renderMensagensAdmin() {
+  const lista = document.getElementById('msgLista');
+  if (!lista) return;
+  document.getElementById('msgLinkAvaliacao').value = msgConfig.linkAvaliacao || MSG_LINK_AVALIACAO_PADRAO;
+  let grupo = '';
+  lista.innerHTML = MSG_INFO.map(m => {
+    let h = '';
+    if (m.grupo !== grupo) { grupo = m.grupo; h += `<div class="msg-grupo">${escapeHtml(grupo)}</div>`; }
+    const texto = (msgConfig.textos && msgConfig.textos[m.key]) || MSG_PADRAO[m.key];
+    return h + `<div class="msg-card">
+      <div>
+        <h4>${escapeHtml(m.titulo)}</h4>
+        <div class="onde">Aparece: ${escapeHtml(m.onde)}</div>
+        <textarea data-msg-key="${m.key}" aria-label="Texto da mensagem: ${escapeHtml(m.titulo)}">${escapeHtml(texto)}</textarea>
+        <button type="button" class="msg-reset" data-msg-reset="${m.key}">Voltar ao texto padrão</button>
+      </div>
+      <div class="msg-wa"><div class="lbl">Prévia no WhatsApp</div><div class="bolha" id="msgPrevia-${m.key}"></div></div>
+    </div>`;
+  }).join('');
+  lista.querySelectorAll('textarea[data-msg-key]').forEach(t => {
+    const atualizar = () => {
+      const vars = Object.assign({}, MSG_EXEMPLO, { avaliacao: document.getElementById('msgLinkAvaliacao').value.trim() || MSG_LINK_AVALIACAO_PADRAO });
+      document.getElementById('msgPrevia-' + t.dataset.msgKey).textContent = msgTexto(t.dataset.msgKey, vars, t.value);
+    };
+    t.addEventListener('input', atualizar);
+    atualizar();
+  });
+  lista.querySelectorAll('[data-msg-reset]').forEach(b => {
+    b.addEventListener('click', () => {
+      const t = lista.querySelector(`textarea[data-msg-key="${b.dataset.msgReset}"]`);
+      t.value = MSG_PADRAO[b.dataset.msgReset];
+      t.dispatchEvent(new Event('input'));
+    });
+  });
+}
+
+document.getElementById('msgLinkAvaliacao').addEventListener('input', () => {
+  document.querySelectorAll('#msgLista textarea[data-msg-key]').forEach(t => t.dispatchEvent(new Event('input')));
+});
+
+document.getElementById('btnSalvarMensagens').addEventListener('click', async () => {
+  const btn = document.getElementById('btnSalvarMensagens');
+  const msg = document.getElementById('mensagensMsg');
+  const textos = {};
+  document.querySelectorAll('#msgLista textarea[data-msg-key]').forEach(t => {
+    const val = t.value.trim();
+    if (val && val !== MSG_PADRAO[t.dataset.msgKey].trim()) textos[t.dataset.msgKey] = val;
+  });
+  const linkAvaliacao = document.getElementById('msgLinkAvaliacao').value.trim() || MSG_LINK_AVALIACAO_PADRAO;
+  btn.disabled = true;
+  try {
+    await db.collection('clientes').doc(currentUser.uid).update({ mensagensConfig: { textos, linkAvaliacao } });
+    msgConfig = { textos, linkAvaliacao };
+    msg.className = 'success-msg';
+    msg.textContent = 'Mensagens salvas! Todos os botões já usam os textos novos.';
+  } catch (e) {
+    msg.className = 'error-msg';
+    msg.textContent = 'Não foi possível salvar. Tente de novo.';
+  } finally {
+    btn.disabled = false;
+    setTimeout(() => { msg.textContent = ''; }, 5000);
+  }
+});
+
+function textoBoasVindasCliente(nome) {
+  return msgTexto('boasVindas', { nome });
 }
 
 function mostrarBoasVindasWhatsapp(msg, nome, whatsapp) {
@@ -1903,6 +2077,33 @@ function mostrarBoasVindasWhatsapp(msg, nome, whatsapp) {
     setTimeout(() => { msg.innerHTML = ''; }, 1500);
   });
 }
+
+// Menu "Mensagens" no perfil do cliente: atalhos de WhatsApp com os textos da biblioteca.
+function renderMenuMensagensPerfil(c) {
+  const menu = document.getElementById('msgMenuPerfil');
+  const lista = document.getElementById('msgMenuPerfilLista');
+  if (!menu || !lista) return;
+  const numero = formatarNumeroWhatsapp(c.whatsapp);
+  menu.classList.remove('aberto');
+  if (!numero) { menu.style.display = 'none'; return; }
+  menu.style.display = '';
+  const vars = { nome: c.nome, empresa: c.empresa };
+  const itens = [['boasVindas', 'Boas-vindas']];
+  if (!(c.briefing && Object.keys(c.briefing).length)) itens.push(['pedidoNegocio', 'Pedir o "Sobre o negócio"']);
+  itens.push(['avaliacaoGoogle', 'Pedir avaliação no Google'], ['agradecimento', 'Agradecimento']);
+  lista.innerHTML = itens.map(([k, rotulo]) => `<a href="${msgLinkWhatsapp(numero, k, vars)}" target="_blank" rel="noopener">${escapeHtml(rotulo)}</a>`).join('');
+  lista.querySelectorAll('a').forEach(a => a.addEventListener('click', () => menu.classList.remove('aberto')));
+}
+document.getElementById('btnMsgMenuPerfil').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const menu = document.getElementById('msgMenuPerfil');
+  menu.classList.toggle('aberto');
+  document.getElementById('btnMsgMenuPerfil').setAttribute('aria-expanded', menu.classList.contains('aberto') ? 'true' : 'false');
+});
+document.addEventListener('click', (e) => {
+  const menu = document.getElementById('msgMenuPerfil');
+  if (menu && !menu.contains(e.target)) menu.classList.remove('aberto');
+});
 
 // --- CADASTRAR DESIGNER ---
 let designersCache = {};
@@ -2599,12 +2800,7 @@ function abrirPerfilCliente(uid) {
   document.getElementById('perfilEditEmpresa').value = c.empresa || '';
   document.getElementById('perfilEditEmail').value = c.email || '';
   document.getElementById('perfilEditWhatsapp').value = c.whatsapp || '';
-  const btnBV = document.getElementById('btnBoasVindasPerfil');
-  const numeroBV = formatarNumeroWhatsapp(c.whatsapp);
-  if (btnBV) {
-    btnBV.style.display = numeroBV ? '' : 'none';
-    btnBV.href = numeroBV ? 'https://wa.me/' + numeroBV + '?text=' + encodeURIComponent(textoBoasVindasCliente(c.nome)) : '#';
-  }
+  renderMenuMensagensPerfil(c);
   document.getElementById('perfilEditValorCombinado').value = c.valorCombinado || '';
   document.getElementById('perfilEditDiaVencimento').value = c.diaVencimento || '';
   document.getElementById('perfilEditResumo').value = c.resumo || '';
@@ -2666,8 +2862,8 @@ function perfilVideoCardHtml(v) {
     if (numero) {
       const dataPost = formatarData(v.dataPostagem);
       const texto = dataPost
-        ? `Oi ${cliente.nome || ''}! O vídeo "${v.titulo}" está previsto pra postar dia ${dataPost} e ainda está esperando sua aprovação no portal 🎬 Dá uma olhada quando puder: https://lmotion.com.br/portal/`
-        : `Oi ${cliente.nome || ''}! O vídeo "${v.titulo}" ainda está esperando sua aprovação no portal 🎬 Dá uma olhada quando puder: https://lmotion.com.br/portal/`;
+        ? msgTexto('cobrarAprovacao', { nome: cliente.nome, empresa: cliente.empresa, video: v.titulo, data: dataPost })
+        : msgTexto('cobrarAprovacaoSemData', { nome: cliente.nome, empresa: cliente.empresa, video: v.titulo });
       botaoCobrar = `
         <a href="https://wa.me/${numero}?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener" data-cobrar-video style="display:flex;align-items:center;gap:5px;background:rgba(37,211,102,0.12);border:1px solid rgba(37,211,102,0.35);color:#25D366;font-size:0.72rem;font-weight:600;padding:6px 10px;border-radius:8px;white-space:nowrap;text-decoration:none;flex-shrink:0;">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2z"/></svg>
@@ -2827,6 +3023,16 @@ function gravCardHtmlClient(uid, c) {
   `;
 }
 
+function lembreteGravacaoBtn(c, g, d, coluna) {
+  if (coluna !== 'marcada' && coluna !== 'aguardando') return '';
+  const numero = formatarNumeroWhatsapp(c.whatsapp);
+  if (!numero) return '';
+  const link = msgLinkWhatsapp(numero, 'lembreteGravacao', { nome: c.nome, empresa: c.empresa, data: d.toLocaleDateString('pt-BR'), horario: g.horario || '', endereco: g.endereco || '' });
+  return `<a href="${link}" target="_blank" rel="noopener" class="grav-lembrete" data-grav-lembrete="1">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2z"/></svg>
+    Lembrar no WhatsApp</a>`;
+}
+
 function gravCardHtmlItem(uid, c, g, coluna) {
   const d = g.data.toDate ? g.data.toDate() : new Date(g.data);
   const sub = d.toLocaleDateString('pt-BR') + (g.horario ? ' às ' + g.horario : '');
@@ -2846,6 +3052,7 @@ function gravCardHtmlItem(uid, c, g, coluna) {
       <h5>${c.nome || 'Cliente'}</h5>
       <div class="meta">${sub}</div>
       ${statusLine}
+      ${lembreteGravacaoBtn(c, g, d, coluna)}
     </div>
   `;
 }
@@ -2884,6 +3091,10 @@ function renderGravBoard() {
       document.getElementById('ggClienteId').value = uid;
       carregarGravacaoGeral(uid);
     });
+  });
+
+  document.querySelectorAll('#tab-gravacao-geral [data-grav-lembrete]').forEach(a => {
+    a.addEventListener('click', (e) => e.stopPropagation());
   });
 
   document.querySelectorAll('#tab-gravacao-geral [data-grav-card]').forEach(el => {
@@ -2996,8 +3207,7 @@ function renderPerfilCalendario() {
         let btnWhats = '';
         const diaPassado = new Date(ano, mes, dia, 23, 59, 59) < new Date();
         if (numero && !diaPassado) {
-          const dataTxt = v.horarioPostagem ? ', às ' + v.horarioPostagem : '';
-          const texto = `Oi ${cliente.nome || ''}! Passando pra lembrar que hoje é o dia de postar o vídeo "${v.titulo}"${dataTxt}. Qualquer coisa me chama!`;
+          const texto = msgTexto('lembretePostar', { nome: cliente.nome, empresa: cliente.empresa, video: v.titulo, horario: v.horarioPostagem || '' });
           btnWhats = `<a href="https://wa.me/${numero}?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener" data-lembrar-postar="1" style="display:inline-flex;align-items:center;gap:6px;background:rgba(37,211,102,0.12);border:1px solid rgba(37,211,102,0.35);color:#25D366;font-size:0.72rem;font-weight:600;padding:6px 10px;border-radius:8px;white-space:nowrap;flex-shrink:0;text-decoration:none;">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2z"/></svg>
             Lembrar de postar
@@ -3075,7 +3285,7 @@ document.getElementById('btnAddVideo').addEventListener('click', async () => {
   if (prompt) {
     if (numero) {
       document.getElementById('entregaWhatsappNome').textContent = cliente.nome || 'o cliente';
-      const texto = encodeURIComponent(`Oi ${cliente.nome || ''}! Acabei de subir um vídeo novo pra você no portal 🎬 Dá uma olhada quando puder: https://lmotion.com.br/portal/`);
+      const texto = encodeURIComponent(msgTexto('videoNovo', { nome: cliente.nome, empresa: cliente.empresa }));
       document.getElementById('entregaWhatsappBtn').href = `https://wa.me/${numero}?text=${texto}`;
       prompt.style.display = 'block';
     } else {
@@ -3927,8 +4137,7 @@ function renderPagamentos(filtroClienteId, filtroStatus) {
       const numero = formatarNumeroWhatsapp(cliente.whatsapp);
       if (numero) {
         const dataVencTexto = formatarData(p.vencimento) || 'já passado';
-        const trechoValor = cliente.valorCombinado ? ` de ${formatarMoeda(cliente.valorCombinado)}` : '';
-        const texto = `Oi ${cliente.nome || ''}! Só passando pra lembrar que tem um pagamento${trechoValor} pendente, com vencimento em ${dataVencTexto}. Qualquer coisa me chama!`;
+        const texto = msgTexto('pagamentoPendente', { nome: cliente.nome, empresa: cliente.empresa, valor: cliente.valorCombinado ? formatarMoeda(cliente.valorCombinado) : '', data: dataVencTexto });
         acoes += `<a href="https://wa.me/${numero}?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;background:rgba(37,211,102,0.12);border:1px solid rgba(37,211,102,0.35);color:#25D366;font-size:0.72rem;font-weight:600;padding:6px 10px;border-radius:8px;white-space:nowrap;text-decoration:none;">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2z"/></svg>
           Cobrar
