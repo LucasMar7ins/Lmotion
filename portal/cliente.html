@@ -138,14 +138,15 @@
     <!-- SOBRE O NEGÓCIO -->
     <section class="tab-section" id="tab-negocio">
       <h2>Sobre o negócio</h2>
-      <p class="page-sub">Essas informações ajudam a gente a criar conteúdo mais alinhado com você. Leva uns 5 minutos.</p>
+      <p class="page-sub">Essas informações ajudam a gente a criar conteúdo mais alinhado com você. Leva uns 5 minutos e é preenchido uma única vez.</p>
 
       <div class="card" id="negocioView" style="display:none;">
         <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:4px;">
           <h3 style="margin:0;">Suas respostas</h3>
-          <button class="btn btn-outline" id="btnEditarNegocio" style="padding:7px 14px;font-size:0.78rem;">Editar</button>
+          <button class="btn btn-outline" id="btnEditarNegocio" style="display:none;">Editar</button>
         </div>
-        <p class="meta" id="negocioEditadoEm" style="margin-bottom:16px;"></p>
+        <p class="meta" id="negocioEditadoEm" style="margin-bottom:6px;"></p>
+        <p class="meta" style="margin-bottom:16px;">Suas respostas já foram enviadas para a equipe. Precisa mudar alguma coisa? Fale com a gente pelo WhatsApp.</p>
         <div id="negocioViewLista"></div>
       </div>
 
@@ -198,7 +199,8 @@
           <label>Existe alguma observação ou algum outro detalhe em que devo saber sobre você ou sua empresa?</label>
           <textarea id="bgObservacoes" rows="2"></textarea>
         </div>
-        <button class="btn" id="btnSalvarNegocio">Salvar</button>
+        <p class="meta" style="margin:0 0 12px;">Confira antes de enviar: as respostas são enviadas uma única vez e não podem ser editadas depois por aqui.</p>
+        <button class="btn" id="btnSalvarNegocio">Enviar respostas</button>
         <button class="btn btn-outline" id="btnCancelarNegocio" style="display:none;margin-left:8px;">Cancelar</button>
         <span class="success-msg" id="negocioMsg" style="margin-left:10px;"></span>
       </div>
@@ -869,7 +871,7 @@ function mostrarNegocioView(briefing) {
   document.getElementById('negocioView').style.display = 'block';
   document.getElementById('negocioEdit').style.display = 'none';
   document.getElementById('negocioEditadoEm').textContent = briefing.respondidoEm
-    ? 'Editado pela última vez em ' + formatarDataHora(briefing.respondidoEm)
+    ? 'Enviado em ' + formatarDataHora(briefing.respondidoEm)
     : '';
   document.getElementById('negocioViewLista').innerHTML = SECOES_NEGOCIO.map(secao => {
     const itens = secao.campos.map(campo => {
@@ -914,6 +916,7 @@ document.getElementById('btnCancelarNegocio').addEventListener('click', () => {
 });
 
 document.getElementById('btnSalvarNegocio').addEventListener('click', async () => {
+  if (ultimoBriefingCliente && Object.keys(ultimoBriefingCliente).length) return; // já enviado: não pode editar
   const briefing = {
     oQueFaz: document.getElementById('bgOQueFaz').value.trim(),
     publicoAlvo: document.getElementById('bgPublicoAlvo').value.trim(),
@@ -927,9 +930,17 @@ document.getElementById('btnSalvarNegocio').addEventListener('click', async () =
     temas: document.getElementById('bgTemas').value.trim(),
     observacoes: document.getElementById('bgObservacoes').value.trim()
   };
-  await db.collection('clientes').doc(currentUser.uid).set({ briefing: { ...briefing, respondidoEm: firebase.firestore.FieldValue.serverTimestamp() } }, { merge: true });
   const msg = document.getElementById('negocioMsg');
-  msg.textContent = 'Salvo!';
+  const btnSalvar = document.getElementById('btnSalvarNegocio');
+  btnSalvar.disabled = true;
+  try {
+    await db.collection('clientes').doc(currentUser.uid).set({ briefing: { ...briefing, respondidoEm: firebase.firestore.FieldValue.serverTimestamp() } }, { merge: true });
+  } catch (e) {
+    btnSalvar.disabled = false;
+    msg.textContent = 'Não foi possível enviar. Tente de novo ou fale com a gente no WhatsApp.';
+    return;
+  }
+  msg.textContent = 'Respostas enviadas!';
   setTimeout(() => msg.textContent = '', 3000);
   briefing.respondidoEm = new Date();
   ultimoBriefingCliente = briefing;
