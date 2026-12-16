@@ -58,9 +58,7 @@
     <div class="nav-item" data-tab="calendario">Calendário</div>
     <div class="nav-item" data-tab="pagamentos">Pagamentos</div>
     <div class="nav-item" data-tab="contratos">Contratos</div>
-    <div class="nav-item" data-tab="duvidas">Dúvidas</div>
     <div class="nav-item" data-tab="design">Design</div>
-    <div class="nav-item" data-tab="tutoriais">Tutoriais</div>
 
     <div class="logout">
       <button class="btn btn-outline btn-block" id="btnSair">Sair</button>
@@ -1268,7 +1266,8 @@ function renderDashResumo() {
     const sub = g.status === 'remarcar' ? 'Cliente pediu para desmarcar' : 'Aguardando confirmação do cliente';
     itens.push({ cor: 'var(--yellow)', titulo: `Gravação de ${c.nome || 'Cliente'}${dataTexto ? ' em ' + dataTexto : ''}`, sub, tab: 'gravacao-geral' });
   });
-  duvidasAbertas.forEach(d => {
+  // Abas Dúvidas e Tutoriais ocultas por enquanto (15/12/2026): dúvidas não entram na lista de atenção.
+  if (false) duvidasAbertas.forEach(d => {
     const nomeCliente = (clientesCache[d.clienteId] && clientesCache[d.clienteId].nome) || 'Cliente';
     itens.push({ cor: 'var(--red)', titulo: `Dúvida sem resposta de ${nomeCliente}`, sub: d.pergunta || '', tab: 'duvidas' });
   });
