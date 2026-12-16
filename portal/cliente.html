@@ -41,8 +41,6 @@
     <div class="nav-item" data-tab="videos" style="position:relative;">Vídeos<span id="videosNavBadge" class="nav-badge" style="display:none;"></span></div>
     <div class="nav-item" data-tab="calendario">Calendário</div>
     <div class="nav-item" data-tab="materiais">Materiais da marca</div>
-    <div class="nav-item" data-tab="duvidas" style="position:relative;">Dúvidas<span id="duvidasNavDot" class="pulse-dot" style="display:none;position:absolute;top:14px;right:14px;width:7px;height:7px;border-radius:50%;background:var(--purple-light);"></span></div>
-    <div class="nav-item" data-tab="tutoriais">Tutoriais</div>
     <div class="nav-item" id="navReverTour" role="button" tabindex="0" style="display:none;color:var(--purple-light);">Rever passo a passo</div>
 
     <div class="logout">
@@ -658,8 +656,10 @@ auth.onAuthStateChanged(async (user) => {
 
   carregarVideos();
   carregarMateriais();
-  carregarDuvidas();
-  carregarTutoriais();
+  // Abas Dúvidas e Tutoriais ocultas por enquanto (pedido do Lucas, 15/12/2026).
+  // Para reativar: voltar os itens no menu e estas duas chamadas.
+  // carregarDuvidas();
+  // carregarTutoriais();
   renderInicioResumo();
 });
 
@@ -684,7 +684,7 @@ const ONB_PASSOS = [
   { icone: 'calendar', titulo: 'Calendário', texto: 'Veja em que dia cada vídeo está previsto para ir ao ar e acompanhe tudo o que já foi publicado.' },
   { icone: 'check', titulo: 'Gravação', texto: 'Confirme sua presença nas gravações marcadas. Se precisar desmarcar, avise com pelo menos 24 horas de antecedência.' },
   { icone: 'briefcase', titulo: 'Sobre o negócio e materiais', texto: 'Conte um pouco sobre a sua empresa (leva uns 5 minutos) e envie logo e referências na aba Materiais da marca. Quanto mais a gente souber, melhor fica o conteúdo.' },
-  { icone: 'chat', titulo: 'Ficou com dúvida?', texto: 'Mande sua pergunta na aba Dúvidas e receba a resposta aqui mesmo, ou fale direto com a gente no WhatsApp. Para rever este passo a passo, use o menu à esquerda.' }
+  { icone: 'chat', titulo: 'Ficou com dúvida?', texto: 'Fale direto com a gente pelo WhatsApp, é só tocar no botão na tela de Início. Para rever este passo a passo, use o menu à esquerda.' }
 ];
 
 // Passo "Instalar no celular": só aparece em celular/tablet e se o portal ainda não está aberto como app.
