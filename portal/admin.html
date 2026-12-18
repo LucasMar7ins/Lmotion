@@ -553,8 +553,8 @@
 
       <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:18px;">
         <div class="field" style="max-width:260px;">
-          <label>Filtrar por cliente</label>
-          <select id="pgFiltroCliente"><option value="">Todos os clientes</option></select>
+          <label>Cliente</label>
+          <select id="pgFiltroCliente"><option value="">Selecione um cliente</option></select>
         </div>
         <div class="field" style="max-width:220px;">
           <label>Filtrar por status</label>
@@ -2655,7 +2655,7 @@ function carregarClientes() {
     filtroEntregas.innerHTML = '<option value="">Selecionar clientes</option><option value="todos">Todos os clientes</option>';
     const filtroPagamentos = document.getElementById('pgFiltroCliente');
     const filtroPagamentosAtual = filtroPagamentos.value;
-    filtroPagamentos.innerHTML = '<option value="">Todos os clientes</option>';
+    filtroPagamentos.innerHTML = '';
     const filtroDuvidas = document.getElementById('duvFiltroCliente');
     const filtroDuvidasAtual = filtroDuvidas.value;
     filtroDuvidas.innerHTML = '<option value="">Todos os clientes</option>';
@@ -2681,10 +2681,6 @@ function carregarClientes() {
       optFiltro.textContent = c.empresa || c.nome;
       filtroEntregas.appendChild(optFiltro);
 
-      const optFiltroPg = document.createElement('option');
-      optFiltroPg.value = docSnap.id;
-      optFiltroPg.textContent = c.empresa || c.nome;
-      filtroPagamentos.appendChild(optFiltroPg);
 
       const optFiltroDuv = document.createElement('option');
       optFiltroDuv.value = docSnap.id;
@@ -2702,7 +2698,16 @@ function carregarClientes() {
     renderContratos();
 
     filtroEntregas.value = filtroEntregasAtual;
-    filtroPagamentos.value = filtroPagamentosAtual;
+    // Pagamentos: um cliente por vez (sem "Todos os clientes"), em ordem alfabética.
+    clientesTodos.filter(c => !c.isAdmin).forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c.id;
+      opt.textContent = c.empresa || c.nome;
+      filtroPagamentos.appendChild(opt);
+    });
+    const pgSalvo = filtroPagamentosAtual || localStorage.getItem('adminPgCliente') || '';
+    filtroPagamentos.value = pgSalvo;
+    if (!filtroPagamentos.value && filtroPagamentos.options.length) filtroPagamentos.selectedIndex = 0;
     filtroDuvidas.value = filtroDuvidasAtual;
     filtroDemandas.value = filtroDemandasAtual;
     document.getElementById('ggClienteId').value = ggAtual;
@@ -4106,8 +4111,11 @@ function mesAnoPorExtenso(data) {
 function renderPagamentos(filtroClienteId, filtroStatus) {
   const box = document.getElementById('listaPagamentosAdmin');
   if (!box) return;
-  let lista = pagamentosTodos;
-  if (filtroClienteId) lista = lista.filter(p => p.clienteId === filtroClienteId);
+  if (!filtroClienteId) {
+    box.innerHTML = '<div class="empty-state">Selecione um cliente acima para ver os pagamentos.</div>';
+    return;
+  }
+  let lista = pagamentosTodos.filter(p => p.clienteId === filtroClienteId);
   if (filtroStatus) lista = lista.filter(p => statusRealPagamento(p) === filtroStatus);
 
   if (pagamentosTodos.length === 0) {
@@ -4115,7 +4123,9 @@ function renderPagamentos(filtroClienteId, filtroStatus) {
     return;
   }
   if (lista.length === 0) {
-    box.innerHTML = '<div class="empty-state">Nenhum pagamento encontrado com esse filtro.</div>';
+    box.innerHTML = filtroStatus
+      ? '<div class="empty-state">Nenhum pagamento desse cliente com esse status.</div>'
+      : '<div class="empty-state">Nenhum pagamento lançado para esse cliente ainda.</div>';
     return;
   }
 
@@ -4209,6 +4219,7 @@ popularSelectDias('clDiaVencimento');
 popularSelectDias('perfilEditDiaVencimento');
 
 document.getElementById('pgFiltroCliente').addEventListener('change', () => {
+  localStorage.setItem('adminPgCliente', document.getElementById('pgFiltroCliente').value);
   renderPagamentos(document.getElementById('pgFiltroCliente').value, document.getElementById('pgFiltroStatus').value);
 });
 document.getElementById('pgFiltroStatus').addEventListener('change', () => {
