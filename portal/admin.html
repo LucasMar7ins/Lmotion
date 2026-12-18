@@ -81,7 +81,6 @@
     <div class="nav-item" data-tab="calendario">Calendário</div>
     <div class="nav-item" data-tab="pagamentos">Pagamentos</div>
     <div class="nav-item" data-tab="contratos">Contratos</div>
-    <div class="nav-item" data-tab="design">Design</div>
     <div class="nav-item" data-tab="mensagens">Mensagens</div>
 
     <div class="logout">
@@ -2212,7 +2211,8 @@ function carregarDesigners() {
     }
   });
 }
-carregarDesigners();
+// Aba Design oculta (18/12/2026): demandas de arte não são mais feitas pelo portal.
+// carregarDesigners();
 
 // --- DEMANDAS DE ARTE ---
 let demandasCache = {};
@@ -2475,7 +2475,8 @@ function carregarDemandasAdmin() {
     );
   });
 }
-carregarDemandasAdmin();
+// Aba Design oculta (18/12/2026): demandas de arte não são mais feitas pelo portal.
+// carregarDemandasAdmin();
 
 // --- Último acesso do cliente ---
 function diasDesdeAcesso(ultimoAcesso) {
