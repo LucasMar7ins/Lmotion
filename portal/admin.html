@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Lmotion">
 <link rel="icon" type="image/png" href="../assets/favicon.png">
 <title>Portal Lmotion — Admin</title>
-<link rel="stylesheet" href="style.css?v=28">
+<link rel="stylesheet" href="style.css?v=30">
 <style>
   .msg-config{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;margin-bottom:22px}
   .msg-config .field{flex:1;min-width:260px;margin:0}
@@ -94,6 +94,21 @@
     <section class="tab-section active" id="tab-dashboard">
       <h2>Dashboard</h2>
       <p class="page-sub">Visão geral rápida do portal.</p>
+
+      <div class="hoje-card" id="hojeCard">
+        <button class="hoje-head" id="hojeToggle" aria-expanded="true">
+          <div>
+            <div class="hoje-titulo">Hoje</div>
+            <div class="hoje-data" id="hojeData"></div>
+          </div>
+          <div class="hoje-head-dir">
+            <div class="hoje-total" id="hojeTotal"></div>
+            <svg class="hoje-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+        </button>
+        <div class="hoje-resumo" id="hojeResumo"></div>
+        <div id="hojeLista"></div>
+      </div>
 
       <div class="dash-stats-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px;">
         <div class="card" style="margin-bottom:0;">
@@ -1352,8 +1367,11 @@ function renderDashResumo() {
     itens.push({ cor: 'var(--red)', titulo: `Dúvida sem resposta de ${nomeCliente}`, sub: d.pergunta || '', tab: 'duvidas' });
   });
 
+  renderHoje();
   const card = document.getElementById('dashAtencaoCard');
   const lista = document.getElementById('dashAtencaoLista');
+  // Substituído pela tela "Hoje" (18/12/2026).
+  if (true) { card.style.display = 'none'; return; }
   if (!itens.length) {
     card.style.display = 'none';
     return;
@@ -1374,6 +1392,190 @@ function renderDashResumo() {
       ativarAba(it.tab);
     });
   });
+}
+
+
+// --- TELA "HOJE" (18/12/2026) ---
+const HOJE_WA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.8 14.03c-.24.68-1.42 1.3-1.95 1.35-.5.05-.97.23-3.27-.68-2.77-1.09-4.52-3.92-4.66-4.1-.13-.18-1.11-1.48-1.11-2.82 0-1.34.7-2 .95-2.27.25-.27.54-.34.72-.34l.52.01c.17 0 .39-.06.61.47.24.56.79 1.92.86 2.06.07.14.11.3.02.48-.09.18-.14.3-.27.46-.14.16-.29.36-.41.48-.14.14-.28.29-.12.56.16.27.71 1.17 1.52 1.9 1.05.93 1.93 1.22 2.2 1.36.27.14.43.11.59-.07.16-.18.68-.79.86-1.06.18-.27.36-.23.61-.14.25.09 1.59.75 1.86.89.27.14.45.2.52.32.07.11.07.66-.17 1.34z"/></svg>';
+const HOJE_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+function hojeToDate(t) { return t ? (t.toDate ? t.toDate() : new Date(t)) : null; }
+function hojeDiasDesde(t) {
+  const d = hojeToDate(t); if (!d) return null;
+  return Math.floor((Date.now() - d.getTime()) / 86400000);
+}
+function hojeTempo(dias) {
+  if (dias === null) return '';
+  if (dias <= 0) return 'hoje';
+  if (dias === 1) return 'há 1 dia';
+  return 'há ' + dias + ' dias';
+}
+function hojeQuando(d) {
+  const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+  const x = new Date(d); x.setHours(0, 0, 0, 0);
+  const diff = Math.round((x - hoje) / 86400000);
+  if (diff === 0) return 'hoje';
+  if (diff === 1) return 'amanhã';
+  return x.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' }).replace('.', '');
+}
+function hojeNomeCurto(c) { return ((c && c.nome) || 'Cliente').split(/\s+/).slice(0, 2).join(' '); }
+function hojeWaBtn(link, texto) {
+  if (!link) return '';
+  return `<a href="${link}" target="_blank" rel="noopener" class="hoje-acao hoje-acao-wa" data-hoje-stop>${HOJE_WA}<span>${texto}</span></a>`;
+}
+
+const HOJE_CURTO = { ajustes: 'ajustes', postar: 'para postar', parados: 'esperando', gravacoes: 'gravações', pagamentos: 'pagamentos' };
+function hojeAberto() { try { return localStorage.getItem('adminHojeAberto') !== '0'; } catch (e) { return true; } }
+function aplicarHojeAberto() {
+  const card = document.getElementById('hojeCard');
+  if (!card) return;
+  const aberto = hojeAberto();
+  card.classList.toggle('hoje-fechado', !aberto);
+  document.getElementById('hojeToggle').setAttribute('aria-expanded', aberto ? 'true' : 'false');
+}
+document.getElementById('hojeToggle').addEventListener('click', () => {
+  try { localStorage.setItem('adminHojeAberto', hojeAberto() ? '0' : '1'); } catch (e) {}
+  aplicarHojeAberto();
+});
+
+function renderHoje() {
+  const lista = document.getElementById('hojeLista');
+  if (!lista) return;
+  const agora = new Date();
+  const dataTxt = agora.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  document.getElementById('hojeData').textContent = dataTxt.charAt(0).toUpperCase() + dataTxt.slice(1);
+
+  const grupos = [];
+  const ativos = todasEntregas.filter(v => !isPublicado(v));
+
+  // 1) Ajustes pedidos
+  const ajustes = ativos.filter(v => v.feedback && v.feedback.tipo === 'reprovado')
+    .sort((a, b) => (hojeToDate(a.feedback.data) || 0) - (hojeToDate(b.feedback.data) || 0));
+  grupos.push({ id: 'ajustes', titulo: 'Ajustes pedidos', cor: 'var(--red)', itens: ajustes.map(v => {
+    const c = clientesCache[v.clienteId] || {};
+    return {
+      titulo: v.titulo || 'Sem título',
+      sub: `${hojeNomeCurto(c)} · pedido ${hojeTempo(hojeDiasDesde(v.feedback.data))}`,
+      acao: `<button class="hoje-acao hoje-acao-roxo" data-hoje-ajuste="${v.id}">${HOJE_CHECK}<span>Pronto</span></button>`,
+      abrir: { tipo: 'video', id: v.id }
+    };
+  })});
+
+  // 2) Postar hoje
+  const postarHoje = todasEntregas.filter(v => { const d = hojeToDate(v.dataPostagem); return d && mesmoDia(d, agora); });
+  grupos.push({ id: 'postar', titulo: 'Para postar hoje', cor: 'var(--purple-light)', itens: postarHoje.map(v => {
+    const c = clientesCache[v.clienteId] || {};
+    const aprovado = v.feedback && v.feedback.tipo === 'aprovado';
+    const numero = formatarNumeroWhatsapp(c.whatsapp);
+    const link = numero ? msgLinkWhatsapp(numero, aprovado ? 'lembretePostar' : 'cobrarAprovacao', { nome: c.nome, empresa: c.empresa, video: v.titulo, horario: v.horarioPostagem || '', data: 'hoje' }) : '';
+    return {
+      titulo: v.titulo || 'Sem título',
+      sub: `${hojeNomeCurto(c)}${v.horarioPostagem ? ' · ' + v.horarioPostagem : ''}`,
+      alerta: aprovado ? '' : 'Não aprovado',
+      acao: hojeWaBtn(link, aprovado ? 'Lembrar' : 'Cobrar'),
+      abrir: { tipo: 'video', id: v.id }
+    };
+  })});
+
+  // 3) Esperando aprovação há 2 dias ou mais
+  const parados = ativos.filter(v => !(v.feedback && v.feedback.tipo))
+    .filter(v => !postarHoje.includes(v))
+    .map(v => ({ v, dias: hojeDiasDesde(v.feedback && v.feedback.ajustePronto ? v.feedback.ajustePronto : v.criadoEm) }))
+    .filter(x => x.dias !== null && x.dias >= 2)
+    .sort((a, b) => b.dias - a.dias);
+  grupos.push({ id: 'parados', titulo: 'Esperando aprovação', cor: 'var(--yellow)', itens: parados.map(({ v, dias }) => {
+    const c = clientesCache[v.clienteId] || {};
+    const numero = formatarNumeroWhatsapp(c.whatsapp);
+    const dataPost = formatarData(v.dataPostagem);
+    const link = numero ? msgLinkWhatsapp(numero, dataPost ? 'cobrarAprovacao' : 'cobrarAprovacaoSemData', { nome: c.nome, empresa: c.empresa, video: v.titulo, data: dataPost }) : '';
+    return {
+      titulo: v.titulo || 'Sem título',
+      sub: `${hojeNomeCurto(c)} · enviado ${hojeTempo(dias)}`,
+      acao: hojeWaBtn(link, 'Cobrar'),
+      abrir: { tipo: 'video', id: v.id }
+    };
+  })});
+
+  // 4) Gravações nos próximos 7 dias
+  const limite = new Date(); limite.setHours(23, 59, 59, 999); limite.setDate(limite.getDate() + 7);
+  const gravs = todasGravacoesItens()
+    .filter(({ g }) => g.data && !gravacaoConcluida(g) && g.status !== 'cancelada')
+    .map(x => ({ ...x, d: hojeToDate(x.g.data) }))
+    .filter(x => x.d <= limite)
+    .sort((a, b) => a.d - b.d);
+  grupos.push({ id: 'gravacoes', titulo: 'Gravações da semana', cor: 'var(--green)', itens: gravs.map(({ uid, c, g, d }) => {
+    const numero = formatarNumeroWhatsapp(c.whatsapp);
+    const link = numero ? msgLinkWhatsapp(numero, 'lembreteGravacao', { nome: c.nome, empresa: c.empresa, data: d.toLocaleDateString('pt-BR'), horario: g.horario || '', endereco: g.endereco || '' }) : '';
+    const status = g.status === 'confirmada' ? '' : (g.status === 'remarcar' ? 'Pediu para remarcar' : 'Não confirmada');
+    return {
+      titulo: hojeNomeCurto(c),
+      sub: `${hojeQuando(d)}${g.horario ? ' · ' + g.horario : ''}`,
+      alerta: status,
+      ok: g.status === 'confirmada' ? 'Confirmada' : '',
+      acao: hojeWaBtn(link, 'Lembrar'),
+      abrir: { tipo: 'aba', tab: 'gravacao-geral' }
+    };
+  })});
+
+  // 5) Pagamentos atrasados ou vencendo hoje
+  let pags = [];
+  try {
+    pags = pagamentosTodos.filter(p => {
+      const st = statusRealPagamento(p);
+      if (st === 'atrasado') return true;
+      const d = hojeToDate(p.vencimento);
+      return st === 'pendente' && d && mesmoDia(d, agora);
+    }).sort((a, b) => (hojeToDate(a.vencimento) || 0) - (hojeToDate(b.vencimento) || 0));
+  } catch (e) {}
+  grupos.push({ id: 'pagamentos', titulo: 'Pagamentos', cor: 'var(--red)', itens: pags.map(p => {
+    const c = clientesCache[p.clienteId] || {};
+    const valor = p.valor || c.valorCombinado;
+    const numero = formatarNumeroWhatsapp(c.whatsapp);
+    const link = numero ? msgLinkWhatsapp(numero, 'pagamentoPendente', { nome: c.nome, empresa: c.empresa, valor: valor ? formatarMoeda(valor) : '', data: formatarData(p.vencimento) }) : '';
+    const atrasado = statusRealPagamento(p) === 'atrasado';
+    return {
+      titulo: `${hojeNomeCurto(c)}${valor ? ' · ' + formatarMoeda(valor) : ''}`,
+      sub: atrasado ? `Venceu ${hojeTempo(hojeDiasDesde(p.vencimento))}` : 'Vence hoje',
+      acao: hojeWaBtn(link, 'Cobrar'),
+      abrir: { tipo: 'aba', tab: 'pagamentos' }
+    };
+  })});
+
+  const comItens = grupos.filter(g => g.itens.length);
+  const total = comItens.reduce((n, g) => n + g.itens.length, 0);
+  document.getElementById('hojeResumo').innerHTML = comItens.map(g => `<span class="hoje-chip"><span class="hoje-dot" style="background:${g.cor}"></span>${g.itens.length} ${HOJE_CURTO[g.id] || g.titulo}</span>`).join('');
+  aplicarHojeAberto();
+  document.getElementById('hojeTotal').innerHTML = total ? `<span>${total}</span> ${total === 1 ? 'tarefa' : 'tarefas'}` : '';
+
+  if (!comItens.length) {
+    lista.innerHTML = `<div class="hoje-vazio">${HOJE_CHECK}<div><strong>Tudo em dia.</strong><br>Nenhum ajuste, cobrança ou gravação pendente.</div></div>`;
+    return;
+  }
+  const abrirMap = [];
+  lista.innerHTML = comItens.map(gr => `
+    <div class="hoje-grupo">
+      <div class="hoje-grupo-head"><span class="hoje-dot" style="background:${gr.cor}"></span>${gr.titulo}<span class="hoje-cont">${gr.itens.length}</span></div>
+      ${gr.itens.map(it => { abrirMap.push(it.abrir); return `
+        <div class="hoje-item" data-hoje-abrir="${abrirMap.length - 1}">
+          <div class="hoje-item-txt">
+            <div class="hoje-item-titulo">${escapeHtml(it.titulo)}</div>
+            <div class="hoje-item-sub">${escapeHtml(it.sub)}${it.alerta ? ` <span class="hoje-alerta">· ${escapeHtml(it.alerta)}</span>` : ''}${it.ok ? ` <span class="hoje-ok">· ${escapeHtml(it.ok)}</span>` : ''}</div>
+          </div>
+          ${it.acao || ''}
+        </div>`; }).join('')}
+    </div>
+  `).join('');
+
+  lista.querySelectorAll('[data-hoje-stop]').forEach(a => a.addEventListener('click', e => e.stopPropagation()));
+  lista.querySelectorAll('[data-hoje-ajuste]').forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation();
+    abrirAjustePronto(todasEntregas.find(x => x.id === b.dataset.hojeAjuste));
+  }));
+  lista.querySelectorAll('[data-hoje-abrir]').forEach(el => el.addEventListener('click', () => {
+    const a = abrirMap[parseInt(el.dataset.hojeAbrir)];
+    if (!a) return;
+    if (a.tipo === 'video') { const v = todasEntregas.find(x => x.id === a.id); if (v) abrirVideoDetalheModal(v); }
+    else ativarAba(a.tab);
+  }));
 }
 
 // --- RESUMO PERIÓDICO (semanal / mensal) ---

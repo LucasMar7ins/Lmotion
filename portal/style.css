@@ -864,3 +864,44 @@ html,body{max-width:100%;overflow-x:hidden;}
 .vd-pronto-top{display:flex;align-items:center;gap:8px;color:#3ecf6a;font-weight:600;font-size:0.86rem;flex-wrap:wrap;}
 .vd-pronto-top svg{width:16px;height:16px;}
 .vd-pronto-txt{color:var(--white);font-size:0.85rem;line-height:1.5;margin:8px 0;white-space:pre-wrap;}
+
+/* ===== Tela Hoje no Dashboard (18/12/2026) ===== */
+.hoje-card{max-width:760px;background:linear-gradient(160deg,rgba(116,21,247,0.14),rgba(20,20,20,0.6) 55%);border:1px solid rgba(155,107,242,0.3);border-radius:14px;padding:16px 18px;margin-bottom:18px;}
+.hoje-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:0 0 6px;width:100%;background:none;border:none;padding:0;text-align:left;font-family:inherit;cursor:pointer;color:inherit;}
+.hoje-head-dir{display:flex;align-items:center;gap:10px;}
+.hoje-seta{width:18px;height:18px;color:var(--gray);transition:transform .2s ease;margin-top:2px;}
+.hoje-fechado .hoje-seta{transform:rotate(-90deg);}
+.hoje-fechado #hojeLista{display:none;}
+.hoje-resumo{display:none;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.hoje-fechado .hoje-resumo{display:flex;}
+.hoje-fechado .hoje-resumo:empty{display:none;}
+.hoje-chip{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,0.06);border-radius:20px;padding:4px 9px;font-size:0.72rem;color:var(--white);}
+.hoje-titulo{font-size:1.15rem;font-weight:700;color:var(--white);}
+.hoje-data{font-size:0.78rem;color:var(--gray);margin-top:2px;}
+.hoje-total{font-size:0.75rem;color:var(--gray);white-space:nowrap;}
+.hoje-total span{color:var(--white);font-weight:700;font-size:0.95rem;}
+.hoje-grupo{margin-top:12px;}
+.hoje-grupo-head{display:flex;align-items:center;gap:7px;font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--gray);margin-bottom:4px;}
+.hoje-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.hoje-cont{background:rgba(255,255,255,0.08);color:var(--white);border-radius:20px;padding:1px 7px;font-size:0.68rem;}
+.hoje-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.06);cursor:pointer;}
+.hoje-grupo .hoje-item:last-child{border-bottom:none;}
+.hoje-item-txt{flex:1;min-width:0;}
+.hoje-item-titulo{color:var(--white);font-size:0.86rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hoje-item-sub{color:var(--gray);font-size:0.74rem;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hoje-alerta{color:var(--yellow);}
+.hoje-ok{color:var(--green);}
+.hoje-acao{display:inline-flex;align-items:center;gap:5px;flex-shrink:0;padding:6px 10px;border-radius:20px;font-size:0.74rem;font-weight:600;text-decoration:none;cursor:pointer;border:1px solid transparent;font-family:inherit;line-height:1;}
+.hoje-acao svg{width:13px;height:13px;}
+.hoje-acao-wa{background:rgba(37,211,102,0.12);border-color:rgba(37,211,102,0.3);color:#25d366;}
+.hoje-acao-roxo{background:var(--purple);color:#fff;}
+.hoje-vazio{display:flex;align-items:center;gap:12px;color:var(--gray);font-size:0.82rem;line-height:1.45;padding:10px 0 4px;}
+.hoje-vazio svg{width:22px;height:22px;color:var(--green);flex-shrink:0;}
+.hoje-vazio strong{color:var(--white);}
+@media(max-width:600px){
+  .hoje-card{padding:14px 14px;margin-bottom:14px;}
+  .dash-stats-grid{gap:8px !important;margin-bottom:14px !important;}
+  .dash-stats-grid .card{padding:10px 12px !important;}
+  .dash-stats-grid .card .meta{font-size:0.68rem;line-height:1.25;}
+  .dash-stats-grid .card h2{font-size:1.25rem !important;margin-top:4px !important;}
+}
