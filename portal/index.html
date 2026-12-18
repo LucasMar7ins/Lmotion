@@ -160,7 +160,11 @@ async function redirecionar(uid) {
     if (dados.isAdmin === true) {
       window.location.href = 'admin.html';
     } else if (dados.tipo === 'designer') {
-      window.location.href = 'designer.html';
+      // Área de design desativada (18/12/2026): a conta de designer não entra mais no portal.
+      await auth.signOut();
+      const em = document.getElementById('errorMsg');
+      if (em) em.textContent = 'O acesso da área de design foi desativado. Fale com a Lmotion pelo WhatsApp.';
+      return;
     } else {
       window.location.href = 'cliente.html';
     }

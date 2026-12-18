@@ -277,6 +277,10 @@ auth.onAuthStateChanged(async (user) => {
     window.location.href = (doc.exists && doc.data().isAdmin === true) ? 'admin.html' : 'cliente.html';
     return;
   }
+  // Área de design desativada (18/12/2026): desconecta a designer e volta para o login.
+  await auth.signOut();
+  window.location.href = 'index.html';
+  return;
   const dados = doc.data();
   document.getElementById('designerNome').textContent = dados.nome || user.email;
   document.getElementById('demandasSaudacao').innerHTML = 'Olá, <span style="color:var(--purple-light)">' + (dados.nome || 'designer') + '</span>';
