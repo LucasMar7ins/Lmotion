@@ -905,3 +905,21 @@ html,body{max-width:100%;overflow-x:hidden;}
   .dash-stats-grid .card .meta{font-size:0.68rem;line-height:1.25;}
   .dash-stats-grid .card h2{font-size:1.25rem !important;margin-top:4px !important;}
 }
+
+/* ===== Boas-vindas do cliente (18/12/2026) ===== */
+.bv-box{width:380px;padding:22px 20px 18px;}
+.bv-topo{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
+.bv-foto{width:58px;height:58px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid var(--purple);background:#000;}
+.bv-foto-logo{object-fit:contain;padding:8px;}
+.bv-oi{font-size:1.2rem;font-weight:700;color:var(--white);}
+.bv-sub{font-size:0.82rem;color:var(--gray);line-height:1.45;margin-top:3px;}
+.bv-label{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--gray);margin-bottom:8px;}
+.bv-etapas{position:relative;margin-bottom:18px;}
+.bv-etapas::before{content:"";position:absolute;left:13px;top:14px;bottom:14px;width:2px;background:rgba(155,107,242,0.3);}
+.bv-etapa{position:relative;display:flex;align-items:flex-start;gap:12px;padding:6px 0;}
+.bv-num{width:28px;height:28px;border-radius:50%;background:var(--purple);color:#fff;font-size:0.8rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.bv-etapa div strong{display:block;color:var(--white);font-size:0.88rem;}
+.bv-etapa div span{display:block;color:var(--gray);font-size:0.78rem;line-height:1.4;margin-top:1px;}
+.bv-btn{width:100%;padding:13px;font-size:0.92rem;font-weight:600;border-radius:10px;}
+.bv-wa{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:12px;color:#25d366;font-size:0.82rem;font-weight:600;text-decoration:none;}
+.bv-wa svg{width:15px;height:15px;}
