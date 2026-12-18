@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Lmotion">
 <link rel="icon" type="image/png" href="../assets/favicon.png">
 <title>Portal Lmotion — Cliente</title>
-<link rel="stylesheet" href="style.css?v=26">
+<link rel="stylesheet" href="style.css?v=27">
 </head>
 <body>
 
@@ -330,12 +330,13 @@
 </div>
 
 <div class="modal-overlay" id="aprovarVideoModal" style="display:none;z-index:1300;">
-  <div class="modal-box" style="width:340px;">
+  <div class="modal-box vd-sub-modal">
+    <div class="vd-sub-icone vd-sub-icone-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
     <h3>Aprovar este vídeo?</h3>
-    <p>Depois de aprovado, não é mais possível pedir alteração por aqui. Se precisar de algum ajuste depois, é só falar com a Lmotion pelo WhatsApp.</p>
+    <p>Ele segue para postagem na data prevista. Depois de aprovado, não dá mais para pedir ajuste por aqui.</p>
     <div class="modal-actions">
       <button class="btn btn-outline" id="avModalCancelar">Cancelar</button>
-      <button class="btn" id="avModalConfirmar">Aprovar</button>
+      <button class="btn" id="avModalConfirmar">Sim, aprovar</button>
     </div>
   </div>
 </div>
@@ -414,9 +415,12 @@
 
 <div class="modal-overlay" id="vdModal" style="display:none;">
   <div class="modal-box" style="width:440px;">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-      <h3 id="vdTitulo" style="margin:0;">Vídeo</h3>
-      <span class="badge" id="vdBadge"></span>
+    <div class="vd-head">
+      <div class="vd-head-txt">
+        <span class="badge" id="vdBadge"></span>
+        <h3 id="vdTitulo">Vídeo</h3>
+      </div>
+      <button class="vd-x" id="vdFecharX" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
     </div>
     <div class="vd-stepper" id="vdStepper">
       <div class="vd-step" data-step="aguardando">
@@ -447,17 +451,57 @@
       </div>
     </div>
     <div class="video-embed"><iframe id="vdIframe" src="" allow="autoplay"></iframe></div>
-    <div class="caption-box" id="vdLegendaWrap" style="display:none;"><strong style="color:var(--white)">Legenda:</strong><br><span id="vdLegenda"></span></div>
-    <div class="caption-box" id="vdComentarioWrap" style="display:none;"><strong style="color:var(--white)">Seu pedido de alteração:</strong><br><span id="vdComentario"></span></div>
-
-    <div class="feedback-row" id="vdFeedbackRow">
-      <button class="btn" id="vdBtnAprovar" style="flex:1;">Aprovar</button>
+    <div class="vd-legenda" id="vdLegendaWrap" style="display:none;">
+      <div class="vd-sec-label">Legenda</div>
+      <div id="vdLegenda"></div>
     </div>
-    <p class="meta" id="vdAjusteInfo" style="display:none;margin:10px 0 0;">Precisa de algum ajuste antes de aprovar? Fale com a Lmotion pelo WhatsApp.</p>
-    <p class="meta" id="vdAprovadoInfo" style="display:none;margin:0;">Vídeo aprovado. Se precisar de algum ajuste depois de aprovado, fale com a Lmotion pelo WhatsApp.</p>
 
-    <div class="modal-actions" style="margin-top:16px;">
-      <button class="btn btn-outline" id="vdFechar" style="flex:1;">Fechar</button>
+    <div class="vd-ajuste-box" id="vdComentarioWrap" style="display:none;">
+      <div class="vd-ajuste-top">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <span>Seu pedido de ajuste</span>
+        <span class="vd-ajuste-data" id="vdComentarioData"></span>
+      </div>
+      <div class="vd-ajuste-txt" id="vdComentario"></div>
+      <div class="vd-ajuste-rodape">A Lmotion já recebeu e está ajustando. A nova versão aparece aqui para você aprovar.</div>
+    </div>
+
+    <div class="vd-acoes" id="vdFeedbackRow">
+      <button class="btn btn-outline vd-btn-ajuste" id="vdBtnAjuste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Pedir ajuste</button>
+      <button class="btn vd-btn-aprovar" id="vdBtnAprovar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Aprovar</button>
+    </div>
+    <p class="vd-dica" id="vdAjusteInfo" style="display:none;">Assista até o final antes de decidir. Se algo não estiver como você quer, toque em <strong>Pedir ajuste</strong>.</p>
+    <div class="vd-ok-box" id="vdAprovadoInfo" style="display:none;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      <span>Vídeo aprovado. Se precisar de algo depois disso, fale com a Lmotion pelo WhatsApp.</span>
+    </div>
+    <button class="btn btn-outline" id="vdFechar" style="display:none;">Fechar</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="ajusteVideoModal" style="display:none;z-index:1300;">
+  <div class="modal-box vd-sub-modal">
+    <div class="vd-sub-icone vd-sub-icone-ajuste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></div>
+    <h3>Qual ajuste você quer?</h3>
+    <p>Conte o que precisa mudar neste vídeo. Se for num ponto específico, diga o momento (ex: 0:12).</p>
+    <textarea id="ajTexto" rows="5" maxlength="1000" placeholder="Ex: no 0:12 a legenda está com o nome errado, e queria tirar a última cena."></textarea>
+    <div class="vd-sub-cont"><span id="ajErro"></span><span id="ajCont">0/1000</span></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" id="ajCancelar">Cancelar</button>
+      <button class="btn" id="ajContinuar">Continuar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="ajusteConfirmarModal" style="display:none;z-index:1400;">
+  <div class="modal-box vd-sub-modal">
+    <div class="vd-sub-icone vd-sub-icone-ajuste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+    <h3>Realmente deseja pedir esse ajuste?</h3>
+    <div class="vd-sub-citacao" id="acTexto"></div>
+    <p>O vídeo volta para a Lmotion e, quando a nova versão estiver pronta, ela aparece aqui para você aprovar.</p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" id="acVoltar">Voltar e editar</button>
+      <button class="btn" id="acConfirmar">Sim, pedir ajuste</button>
     </div>
   </div>
 </div>
@@ -1744,14 +1788,16 @@ function abrirVideoDetalheCliente(id) {
   const comWrap = document.getElementById('vdComentarioWrap');
   if (feedback.tipo === 'reprovado' && feedback.comentario) {
     document.getElementById('vdComentario').textContent = feedback.comentario;
+    document.getElementById('vdComentarioData').textContent = feedback.data ? formatarDataHora(feedback.data) : '';
     comWrap.style.display = 'block';
   } else {
     comWrap.style.display = 'none';
   }
 
   const aprovado = feedback.tipo === 'aprovado';
-  document.getElementById('vdFeedbackRow').style.display = aprovado ? 'none' : 'flex';
-  document.getElementById('vdAjusteInfo').style.display = aprovado ? 'none' : 'block';
+  const emAjuste = feedback.tipo === 'reprovado';
+  document.getElementById('vdFeedbackRow').style.display = (aprovado || emAjuste) ? 'none' : 'flex';
+  document.getElementById('vdAjusteInfo').style.display = (aprovado || emAjuste) ? 'none' : 'block';
   document.getElementById('vdAprovadoInfo').style.display = aprovado ? 'block' : 'none';
 
   document.getElementById('vdModal').style.display = 'flex';
@@ -1763,6 +1809,56 @@ function fecharVideoDetalheCliente() {
 }
 
 document.getElementById('vdFechar').addEventListener('click', fecharVideoDetalheCliente);
+document.getElementById('vdFecharX').addEventListener('click', fecharVideoDetalheCliente);
+
+// --- PEDIR AJUSTE ---
+function atualizarContadorAjuste() {
+  const t = document.getElementById('ajTexto').value;
+  document.getElementById('ajCont').textContent = t.length + '/1000';
+  if (t.trim().length >= 5) document.getElementById('ajErro').textContent = '';
+}
+document.getElementById('ajTexto').addEventListener('input', atualizarContadorAjuste);
+document.getElementById('vdBtnAjuste').addEventListener('click', () => {
+  if (!vdModalId) return;
+  document.getElementById('ajErro').textContent = '';
+  atualizarContadorAjuste();
+  document.getElementById('ajusteVideoModal').style.display = 'flex';
+  setTimeout(() => document.getElementById('ajTexto').focus(), 50);
+});
+document.getElementById('ajCancelar').addEventListener('click', () => {
+  document.getElementById('ajusteVideoModal').style.display = 'none';
+});
+document.getElementById('ajContinuar').addEventListener('click', () => {
+  const t = document.getElementById('ajTexto').value.trim();
+  if (t.length < 5) { document.getElementById('ajErro').textContent = 'Descreva o ajuste para a gente entender.'; return; }
+  document.getElementById('acTexto').textContent = t;
+  document.getElementById('ajusteVideoModal').style.display = 'none';
+  document.getElementById('ajusteConfirmarModal').style.display = 'flex';
+});
+document.getElementById('acVoltar').addEventListener('click', () => {
+  document.getElementById('ajusteConfirmarModal').style.display = 'none';
+  document.getElementById('ajusteVideoModal').style.display = 'flex';
+});
+document.getElementById('acConfirmar').addEventListener('click', async () => {
+  if (!vdModalId) return;
+  const btn = document.getElementById('acConfirmar');
+  const t = document.getElementById('ajTexto').value.trim().slice(0, 1000);
+  btn.disabled = true;
+  try {
+    await db.collection('entregas').doc(vdModalId).set({
+      feedback: { tipo: 'reprovado', comentario: t, data: firebase.firestore.FieldValue.serverTimestamp() }
+    }, { merge: true });
+    registrarNotificacaoAdmin('alteracao', `Pediu ajuste no vídeo "${vdModalTitulo}"`, { entregaId: vdModalId });
+    document.getElementById('ajusteConfirmarModal').style.display = 'none';
+    document.getElementById('ajTexto').value = '';
+    fecharVideoDetalheCliente();
+    showToast('Pedido de ajuste enviado');
+  } catch (e) {
+    showToast('Não foi possível enviar. Tente de novo.', 'error');
+  } finally {
+    btn.disabled = false;
+  }
+});
 
 document.getElementById('vdBtnAprovar').addEventListener('click', () => {
   if (!vdModalId) return;
