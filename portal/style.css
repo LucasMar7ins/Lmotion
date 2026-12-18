@@ -765,3 +765,33 @@ html,body{max-width:100%;overflow-x:hidden;}
 @media(display-mode:standalone){
   body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none;}
 }
+
+/* ===== Ajustes para celular (18/12/2026) ===== */
+:root{color-scheme:dark;}
+#dashCalHoje,#calAdminHoje,#perfilCalHoje{white-space:nowrap;flex-shrink:0;}
+.rede-registro input{background:var(--black);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--white);font-family:inherit;font-size:0.9rem;}
+.rede-registro input:focus{outline:none;border-color:var(--purple);}
+@media(max-width:900px){
+  .perfil-grid{grid-template-columns:minmax(0,1fr) !important;}
+}
+@media(max-width:600px){
+  .ng-head{flex-wrap:wrap;}
+  .ng-head #btnBriefingPdf{margin-left:0 !important;width:100%;}
+  .client-list-empresa{white-space:normal;overflow-wrap:anywhere;}
+  .briefing-grid{grid-template-columns:minmax(0,1fr) !important;}
+  .msg-card{padding:14px;}
+  /* Cronograma da semana do cliente: lista vertical em vez de 7 colunas apertadas */
+  .semana-grid{display:flex;flex-direction:column;gap:6px;overflow:visible;padding-bottom:0;}
+  .semana-day{display:flex;align-items:stretch;gap:10px;}
+  .semana-day-head{width:44px;flex-shrink:0;margin:0;display:flex;flex-direction:column;justify-content:center;text-align:center;}
+  .semana-day-box{flex:1;min-height:44px;justify-content:flex-start;padding:10px 12px;}
+  .semana-day-box.has-post{flex-direction:row;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;}
+  .semana-post-titulo{margin:0;font-size:0.86rem;}
+}
+@media(max-width:520px){
+  .rede-registro{flex-wrap:wrap;}
+  .rede-registro input[type=date]{max-width:none !important;flex:1 1 100%;}
+  .rede-registro input[type=number]{flex:1 1 auto;}
+}
+#perfilInfoBadge,#btnEditarInfoCliente{white-space:nowrap;flex-shrink:0;}
+.semana-post-horario{white-space:nowrap;flex-shrink:0;}

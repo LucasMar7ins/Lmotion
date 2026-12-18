@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Lmotion">
 <link rel="icon" type="image/png" href="../assets/favicon.png">
 <title>Portal Lmotion — Admin</title>
-<link rel="stylesheet" href="style.css?v=25">
+<link rel="stylesheet" href="style.css?v=26">
 <style>
   .msg-config{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;margin-bottom:22px}
   .msg-config .field{flex:1;min-width:260px;margin:0}
@@ -108,9 +108,9 @@
           <div class="meta">Gravações aguardando confirmação</div>
           <h2 id="dashGravAguardando" style="margin-top:6px;color:var(--yellow);">0</h2>
         </div>
-        <div class="card" style="margin-bottom:0;border-color:rgba(227,85,85,0.3);">
-          <div class="meta">Dúvidas sem resposta</div>
-          <h2 id="dashDuvidasAbertas" style="margin-top:6px;color:var(--red);">0</h2>
+        <div class="card" style="margin-bottom:0;border-color:rgba(227,85,85,0.3);cursor:pointer;" id="dashPagAtrasadosCard">
+          <div class="meta">Pagamentos atrasados</div>
+          <h2 id="dashPagAtrasados" style="margin-top:6px;color:var(--red);">0</h2>
         </div>
       </div>
 
@@ -153,7 +153,7 @@
         </div>
       </div>
 
-      <div class="dash-stats-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px;">
+      <div class="dash-stats-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px;">
         <div class="card" style="margin-bottom:0;">
           <div class="meta">Vídeos entregues</div>
           <h2 id="resumoVideos" style="margin-top:6px;">0</h2>
@@ -166,7 +166,7 @@
           <div class="meta">Atrasado agora</div>
           <h2 id="resumoAtrasado" style="margin-top:6px;color:var(--red);">R$0</h2>
         </div>
-        <div class="card" style="margin-bottom:0;border-color:rgba(227,181,85,0.3);">
+        <div class="card" style="margin-bottom:0;border-color:rgba(227,181,85,0.3);display:none;">
           <div class="meta">Dúvidas em aberto</div>
           <h2 id="resumoDuvidas" style="margin-top:6px;color:var(--yellow);">0</h2>
         </div>
@@ -181,7 +181,7 @@
           <h3 style="margin-bottom:10px;">Pagamentos</h3>
           <div id="resumoListaPagamentos" style="font-size:0.85rem;color:var(--gray);line-height:1.9;"></div>
         </div>
-        <div class="card" style="margin-bottom:0;">
+        <div class="card" style="margin-bottom:0;display:none;">
           <h3 style="margin-bottom:10px;">Dúvidas</h3>
           <div id="resumoListaDuvidas" style="font-size:0.85rem;color:var(--gray);line-height:1.9;"></div>
         </div>
@@ -256,7 +256,7 @@
         </div>
       </div>
 
-      <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:20px;align-items:start;">
+      <div class="perfil-grid" style="display:grid;grid-template-columns:1.6fr 1fr;gap:20px;align-items:start;">
         <div>
           <div class="card">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;">
@@ -534,7 +534,7 @@
     <section class="tab-section" id="tab-negocio-cliente">
       <div style="color:var(--purple-light);font-size:0.85rem;font-weight:600;cursor:pointer;margin-bottom:20px;" id="btnVoltarNegocioCliente">&larr; Voltar para <span id="ngVoltarNome">cliente</span></div>
 
-      <div style="display:flex;align-items:center;gap:14px;margin-bottom:24px;">
+      <div class="ng-head" style="display:flex;align-items:center;gap:14px;margin-bottom:24px;">
         <div style="width:44px;height:44px;border-radius:50%;background:var(--black-card);border:1px solid rgba(110,45,231,0.4);display:flex;align-items:center;justify-content:center;color:var(--purple-light);font-weight:700;font-size:1rem;" id="ngAvatar">--</div>
         <div>
           <h2 style="margin:0;">Sobre o negócio</h2>
@@ -1285,6 +1285,9 @@ document.getElementById('notifMarcarTudoAdmin').addEventListener('click', async 
   await batch.commit();
 });
 
+// Card "Pagamentos atrasados" do Dashboard leva direto para a aba Pagamentos.
+document.getElementById('dashPagAtrasadosCard').addEventListener('click', () => ativarAba('pagamentos'));
+
 // --- RESUMO DO DASHBOARD ---
 function renderDashResumo() {
   if (!document.getElementById('dashVideosAprovacao')) return;
@@ -1296,7 +1299,9 @@ function renderDashResumo() {
 
   animarNumero(document.getElementById('dashVideosAprovacao'), pendentes.length);
   animarNumero(document.getElementById('dashGravAguardando'), gravsAguardando.length);
-  animarNumero(document.getElementById('dashDuvidasAbertas'), duvidasAbertas.length);
+  let pagAtrasados = 0;
+  try { pagAtrasados = pagamentosTodos.filter(p => statusRealPagamento(p) === 'atrasado').length; } catch (e) {}
+  animarNumero(document.getElementById('dashPagAtrasados'), pagAtrasados);
 
   const itens = [];
   pendentes.forEach(v => {
@@ -3740,7 +3745,7 @@ function montarCardsRedesSociais() {
 
       <div style="border-top:1px solid var(--border);padding-top:16px;">
         <div class="meta" style="margin-bottom:8px;">Registrar ${rede.unidade}</div>
-        <div style="display:flex;gap:8px;">
+        <div class="rede-registro" style="display:flex;gap:8px;">
           <input type="date" id="${rede.prefixo}InputData" style="max-width:148px;">
           <input type="number" id="${rede.prefixo}InputValor" placeholder="Ex: 4812" style="flex:1;min-width:0;">
           <button class="btn" id="btn${cap(rede.prefixo)}Registrar" style="white-space:nowrap;">Registrar</button>
@@ -3822,7 +3827,7 @@ function abrirNegocioCliente(uid) {
     return;
   }
   const dataTxt = briefing.respondidoEm ? formatarDataHora(briefing.respondidoEm) : '';
-  document.getElementById('ngSub').textContent = [c.empresa, c.nome].filter(Boolean).join(' · ') + (dataTxt ? ' · editado pela última vez em ' + dataTxt : '');
+  document.getElementById('ngSub').textContent = [c.empresa, c.nome].filter(Boolean).join(' · ') + (dataTxt ? ' · enviado em ' + dataTxt : '');
   corpo.innerHTML = SECOES_NEGOCIO.map(secao => {
     const itens = secao.campos.map(campo => {
       let valor = briefing[campo.key] || '-';
@@ -4462,6 +4467,7 @@ function carregarPagamentosAdmin() {
     snap.forEach(docSnap => pagamentosTodos.push({ id: docSnap.id, ...docSnap.data() }));
     renderPagamentos(document.getElementById('pgFiltroCliente').value, document.getElementById('pgFiltroStatus').value);
     renderResumoPeriodico();
+    renderDashResumo();
 
     pagamentosCarregadosPg = true;
     tentarGerarCiclosPagamento();
