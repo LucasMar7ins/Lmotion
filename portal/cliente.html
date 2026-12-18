@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Lmotion">
 <link rel="icon" type="image/png" href="../assets/favicon.png">
 <title>Portal Lmotion — Cliente</title>
-<link rel="stylesheet" href="style.css?v=27">
+<link rel="stylesheet" href="style.css?v=28">
 </head>
 <body>
 
@@ -464,6 +464,12 @@
       </div>
       <div class="vd-ajuste-txt" id="vdComentario"></div>
       <div class="vd-ajuste-rodape">A Lmotion já recebeu e está ajustando. A nova versão aparece aqui para você aprovar.</div>
+    </div>
+
+    <div class="vd-pronto-box" id="vdProntoBox" style="display:none;">
+      <div class="vd-pronto-top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Ajuste feito</span><span class="vd-ajuste-data" id="vdProntoData"></span></div>
+      <div class="vd-pronto-txt" id="vdProntoPedido"></div>
+      <div class="vd-ajuste-rodape">Assista a nova versão e, se estiver tudo certo, é só aprovar.</div>
     </div>
 
     <div class="vd-acoes" id="vdFeedbackRow">
@@ -1792,6 +1798,17 @@ function abrirVideoDetalheCliente(id) {
     comWrap.style.display = 'block';
   } else {
     comWrap.style.display = 'none';
+  }
+
+  const prontoBox = document.getElementById('vdProntoBox');
+  if (!feedback.tipo && feedback.ajustePronto) {
+    document.getElementById('vdProntoData').textContent = formatarDataHora(feedback.ajustePronto) || '';
+    const ped = document.getElementById('vdProntoPedido');
+    ped.textContent = feedback.ajustePedido ? 'Você pediu: ' + feedback.ajustePedido : '';
+    ped.style.display = feedback.ajustePedido ? 'block' : 'none';
+    prontoBox.style.display = 'block';
+  } else {
+    prontoBox.style.display = 'none';
   }
 
   const aprovado = feedback.tipo === 'aprovado';

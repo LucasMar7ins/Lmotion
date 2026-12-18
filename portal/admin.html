@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Lmotion">
 <link rel="icon" type="image/png" href="../assets/favicon.png">
 <title>Portal Lmotion — Admin</title>
-<link rel="stylesheet" href="style.css?v=27">
+<link rel="stylesheet" href="style.css?v=28">
 <style>
   .msg-config{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;margin-bottom:22px}
   .msg-config .field{flex:1;min-width:260px;margin:0}
@@ -865,6 +865,30 @@
   </div>
 </div>
 
+<div class="modal-overlay" id="ajusteProntoModal" style="display:none;z-index:1300;">
+  <div class="modal-box adm-ap-box">
+    <div id="apPasso1">
+      <div class="adm-ap-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+      <h3>Marcar o ajuste como pronto?</h3>
+      <p>O vídeo <strong id="apTitulo"></strong> volta para <strong>Em aprovação</strong> e o cliente pode aprovar de novo.</p>
+      <div class="adm-ap-aviso">Confira antes se o vídeo já está atualizado no mesmo link do Drive.</div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" id="apCancelar">Cancelar</button>
+        <button class="btn" id="apConfirmar">Sim, ajuste pronto</button>
+      </div>
+    </div>
+    <div id="apPasso2" style="display:none;">
+      <div class="adm-ap-icone adm-ap-icone-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+      <h3>Pronto! O vídeo voltou para aprovação</h3>
+      <p id="apTextoOk">Agora é só avisar o cliente.</p>
+      <div class="modal-actions" style="flex-direction:column;">
+        <a href="#" target="_blank" rel="noopener" class="btn adm-ap-wa" id="apWhatsapp"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.8 14.03c-.24.68-1.42 1.3-1.95 1.35-.5.05-.97.23-3.27-.68-2.77-1.09-4.52-3.92-4.66-4.1-.13-.18-1.11-1.48-1.11-2.82 0-1.34.7-2 .95-2.27.25-.27.54-.34.72-.34l.52.01c.17 0 .39-.06.61.47.24.56.79 1.92.86 2.06.07.14.11.3.02.48-.09.18-.14.3-.27.46-.14.16-.29.36-.41.48-.14.14-.28.29-.12.56.16.27.71 1.17 1.52 1.9 1.05.93 1.93 1.22 2.2 1.36.27.14.43.11.59-.07.16-.18.68-.79.86-1.06.18-.27.36-.23.61-.14.25.09 1.59.75 1.86.89.27.14.45.2.52.32.07.11.07.66-.17 1.34z"/></svg>Avisar pelo WhatsApp</a>
+        <button class="btn btn-outline" id="apFechar">Fechar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="videoDetalheModal" style="display:none;">
   <div class="modal-box" style="width:360px;">
     <h3 id="vdTitulo">Vídeo</h3>
@@ -892,7 +916,11 @@
       <div class="meta" style="margin-bottom:4px;">Legenda</div>
       <p id="vdLegenda" style="color:var(--white);font-size:0.88rem;line-height:1.5;background:rgba(255,255,255,0.04);border-radius:8px;padding:12px 14px;margin-bottom:12px;"></p>
     </div>
-    <p id="vdObservacao" style="display:none;color:var(--red);font-size:0.9rem;line-height:1.5;background:rgba(227,85,85,0.1);border-radius:8px;padding:12px 14px;"></p>
+    <div id="vdAjusteBox" class="adm-ajuste-box" style="display:none;">
+      <div class="adm-ajuste-top">Ajuste pedido pelo cliente<span id="vdAjusteData"></span></div>
+      <p id="vdObservacao"></p>
+      <button class="btn adm-ajuste-btn" id="vdBtnAjustePronto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Ajuste pronto</button>
+    </div>
     <a href="#" target="_blank" rel="noopener" class="btn btn-block" id="vdLinkDrive" style="margin-top:14px;display:none;">Abrir vídeo no Drive</a>
     <div class="modal-actions" style="margin-top:14px;">
       <button class="btn btn-outline" id="vdFechar" style="flex:1;">Fechar</button>
@@ -1948,6 +1976,9 @@ Qualquer imprevisto, avisa a gente com antecedência. Até lá!`,
   cobrarAprovacaoSemData: `Oi, {nome}! O vídeo "{video}" ainda está esperando a sua aprovação no portal. Consegue dar uma olhada quando puder?
 
 {portal}`,
+  ajustePronto: `Oi, {nome}! O ajuste que você pediu no vídeo "{video}" já está pronto ✅ Dá uma olhada e aprova por lá quando puder:
+
+{portal}`,
   lembretePostar: `Oi, {nome}! Hoje é dia de postar o vídeo "{video}" 🚀 Qualquer dúvida, é só chamar a gente!`,
   pagamentoPendente: `Oi, {nome}! Passando para lembrar do pagamento de {valor}, com vencimento em {data}. Qualquer dúvida, é só chamar a gente!`,
   avaliacaoGoogle: `Oi, {nome}! A gente fica muito feliz de ter você com a gente 💜
@@ -1967,6 +1998,7 @@ const MSG_INFO = [
   { key: 'videoNovo', grupo: 'Vídeos', titulo: 'Vídeo novo no portal', onde: 'Ao entregar um vídeo' },
   { key: 'cobrarAprovacao', grupo: 'Vídeos', titulo: 'Cobrar aprovação (com data de postagem)', onde: 'No vídeo que está esperando aprovação' },
   { key: 'cobrarAprovacaoSemData', grupo: 'Vídeos', titulo: 'Cobrar aprovação (sem data de postagem)', onde: 'No vídeo que está esperando aprovação e ainda não tem data' },
+  { key: 'ajustePronto', grupo: 'Vídeos', titulo: 'Ajuste pronto', onde: 'Ao marcar um pedido de ajuste como pronto' },
   { key: 'lembretePostar', grupo: 'Vídeos', titulo: 'Lembrete do dia de postar', onde: 'No calendário do cliente, no dia da postagem' },
   { key: 'pagamentoPendente', grupo: 'Financeiro', titulo: 'Pagamento pendente', onde: 'Na aba Pagamentos, nos pagamentos atrasados' },
   { key: 'avaliacaoGoogle', grupo: 'Relacionamento', titulo: 'Pedido de avaliação no Google', onde: 'No perfil do cliente (botão Mensagens)' },
@@ -2865,8 +2897,12 @@ function perfilVideoCardHtml(v) {
   let badgeClass = 'badge-pending', badgeTexto = 'Em aprovação';
   if (publicado) { badgeClass = 'badge-neutral'; badgeTexto = 'Postado'; }
   else if (feedback.tipo === 'aprovado') { badgeClass = 'badge-approved'; badgeTexto = 'Aprovado'; }
+  else if (feedback.tipo === 'reprovado') { badgeClass = 'badge-rejected'; badgeTexto = 'Pedido de ajuste'; }
 
   let botaoCobrar = '';
+  if (!publicado && feedback.tipo === 'reprovado') {
+    botaoCobrar = `<button class="btn adm-card-ajuste-btn" data-ajuste-pronto-perfil="${v.id}" style="margin-top:0;width:auto;flex-shrink:0;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Ajuste pronto</button>`;
+  }
   if (!publicado && !feedback.tipo) {
     const cliente = clientesCache[v.clienteId] || {};
     const numero = formatarNumeroWhatsapp(cliente.whatsapp);
@@ -2917,6 +2953,12 @@ function renderPerfilVideos() {
   });
   box.querySelectorAll('[data-cobrar-video]').forEach(a => {
     a.addEventListener('click', (e) => e.stopPropagation());
+  });
+  box.querySelectorAll('[data-ajuste-pronto-perfil]').forEach(b => {
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      abrirAjustePronto(perfilEntregas.find(x => x.id === b.dataset.ajusteProntoPerfil));
+    });
   });
 }
 document.querySelectorAll('#perfilVideosFiltro .view-toggle-btn').forEach(btn => {
@@ -3382,12 +3424,13 @@ function abrirVideoDetalheModal(v) {
   } else {
     legendaWrap.style.display = 'none';
   }
-  const obs = document.getElementById('vdObservacao');
-  if (feedback.comentario) {
-    obs.textContent = feedback.comentario;
-    obs.style.display = 'block';
+  const ajBox = document.getElementById('vdAjusteBox');
+  if (feedback.tipo === 'reprovado') {
+    document.getElementById('vdObservacao').textContent = feedback.comentario || 'O cliente pediu ajuste, mas não escreveu o motivo.';
+    document.getElementById('vdAjusteData').textContent = feedback.data ? formatarDataHora(feedback.data) : '';
+    ajBox.style.display = 'block';
   } else {
-    obs.style.display = 'none';
+    ajBox.style.display = 'none';
   }
   const link = document.getElementById('vdLinkDrive');
   if (v.linkDrive) {
@@ -3400,6 +3443,61 @@ function abrirVideoDetalheModal(v) {
 }
 document.getElementById('vdFechar').addEventListener('click', () => {
   document.getElementById('videoDetalheModal').style.display = 'none';
+});
+
+// --- AJUSTE PRONTO ---
+let apVideo = null;
+function abrirAjustePronto(v) {
+  if (!v) return;
+  apVideo = v;
+  document.getElementById('apTitulo').textContent = '"' + (v.titulo || 'Sem título') + '"';
+  document.getElementById('apPasso1').style.display = 'block';
+  document.getElementById('apPasso2').style.display = 'none';
+  document.getElementById('apConfirmar').disabled = false;
+  document.getElementById('ajusteProntoModal').style.display = 'flex';
+}
+function fecharAjustePronto() {
+  document.getElementById('ajusteProntoModal').style.display = 'none';
+  apVideo = null;
+}
+document.getElementById('vdBtnAjustePronto').addEventListener('click', () => abrirAjustePronto(vdVideoAtual));
+document.getElementById('apCancelar').addEventListener('click', fecharAjustePronto);
+document.getElementById('apFechar').addEventListener('click', fecharAjustePronto);
+document.getElementById('apWhatsapp').addEventListener('click', () => setTimeout(fecharAjustePronto, 300));
+document.getElementById('apConfirmar').addEventListener('click', async () => {
+  if (!apVideo) return;
+  const v = apVideo;
+  const btn = document.getElementById('apConfirmar');
+  btn.disabled = true;
+  try {
+    const fb = v.feedback || {};
+    await db.collection('entregas').doc(v.id).set({
+      feedback: {
+        tipo: null,
+        comentario: firebase.firestore.FieldValue.delete(),
+        data: firebase.firestore.FieldValue.delete(),
+        ajustePedido: fb.comentario || '',
+        ajustePronto: firebase.firestore.FieldValue.serverTimestamp()
+      }
+    }, { merge: true });
+    document.getElementById('videoDetalheModal').style.display = 'none';
+    const cliente = clientesCache[v.clienteId] || {};
+    const numero = formatarNumeroWhatsapp(cliente.whatsapp);
+    const wa = document.getElementById('apWhatsapp');
+    if (numero) {
+      wa.href = msgLinkWhatsapp(numero, 'ajustePronto', { nome: cliente.nome, empresa: cliente.empresa, video: v.titulo });
+      wa.style.display = 'flex';
+      document.getElementById('apTextoOk').textContent = 'Agora é só avisar ' + ((cliente.nome || 'o cliente').split(/\s+/)[0]) + ' que o ajuste ficou pronto.';
+    } else {
+      wa.style.display = 'none';
+      document.getElementById('apTextoOk').textContent = 'Esse cliente não tem WhatsApp cadastrado, então avise por outro canal.';
+    }
+    document.getElementById('apPasso1').style.display = 'none';
+    document.getElementById('apPasso2').style.display = 'block';
+  } catch (e) {
+    btn.disabled = false;
+    alert('Não foi possível salvar. Tente de novo.');
+  }
 });
 
 document.getElementById('vdBtnEditarData').addEventListener('click', () => {
@@ -3465,6 +3563,7 @@ function videoCardHtml(v) {
       <div class="meta">${nomeCliente} · postagem em ${formatarData(v.dataPostagem) || 'a definir'}</div>
       ${feedback.comentario ? `<div class="video-mini-comment">"${escapeHtml(feedback.comentario)}"</div>` : ''}
       ${quando ? `<div class="video-mini-when">${quando}</div>` : ''}
+      ${(feedback.tipo === 'reprovado' && !publicado) ? `<button class="btn adm-card-ajuste-btn" data-ajuste-pronto="${v.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Ajuste pronto</button>` : ''}
     </div>
   `;
 }
@@ -3536,6 +3635,13 @@ function renderEntregasBoard() {
         `"${titulo}" vai ser removido do portal do cliente. Essa ação não pode ser desfeita.`,
         async () => { await db.collection('entregas').doc(id).delete(); }
       );
+    });
+  });
+
+  box.querySelectorAll('[data-ajuste-pronto]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      abrirAjustePronto(todasEntregas.find(x => x.id === btn.dataset.ajustePronto));
     });
   });
 

@@ -840,3 +840,27 @@ html,body{max-width:100%;overflow-x:hidden;}
 @media(max-width:600px){
   .vd-sub-modal textarea{font-size:16px;}
 }
+
+/* ===== Ajuste pronto (18/12/2026) ===== */
+.adm-ajuste-box{background:rgba(227,85,85,0.08);border:1px solid rgba(227,85,85,0.3);border-radius:10px;padding:12px 14px;margin-bottom:4px;}
+.adm-ajuste-top{display:flex;align-items:center;gap:8px;color:var(--red);font-weight:600;font-size:0.8rem;flex-wrap:wrap;}
+.adm-ajuste-top span{margin-left:auto;color:var(--gray);font-weight:400;font-size:0.72rem;}
+#vdObservacao{color:var(--white);font-size:0.88rem;line-height:1.55;margin:8px 0 12px;white-space:pre-wrap;}
+.adm-ajuste-btn,.adm-card-ajuste-btn,.adm-ap-wa{display:flex;align-items:center;justify-content:center;gap:7px;}
+.adm-ajuste-btn{width:100%;padding:11px;font-size:0.86rem;font-weight:600;border-radius:9px;}
+.adm-ajuste-btn svg{width:16px;height:16px;}
+.adm-card-ajuste-btn{margin-top:10px;width:100%;padding:8px 10px;font-size:0.76rem;font-weight:600;border-radius:8px;}
+.adm-card-ajuste-btn svg{width:13px;height:13px;}
+.adm-ap-box{width:360px;}
+.adm-ap-icone{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(116,21,247,0.18);color:var(--purple-light);margin-bottom:14px;}
+.adm-ap-icone svg{width:22px;height:22px;}
+.adm-ap-icone-ok{background:rgba(62,207,106,0.14);color:var(--green,#3ecf6a);}
+.adm-ap-box h3{font-size:1.02rem !important;}
+.adm-ap-box p strong{color:var(--white);}
+.adm-ap-aviso{background:rgba(227,181,85,0.1);border:1px solid rgba(227,181,85,0.3);color:var(--yellow,#e3b555);border-radius:8px;padding:10px 12px;font-size:0.8rem;line-height:1.45;margin:-6px 0 18px;}
+.adm-ap-box .modal-actions button,.adm-ap-box .modal-actions a{padding:12px 0;}
+.adm-ap-wa{background:#25d366 !important;color:#0b1f12 !important;text-decoration:none;border-radius:8px;font-weight:700;font-size:0.86rem;}
+.vd-pronto-box{background:rgba(62,207,106,0.08);border:1px solid rgba(62,207,106,0.3);border-radius:12px;padding:12px 14px;margin-bottom:14px;}
+.vd-pronto-top{display:flex;align-items:center;gap:8px;color:#3ecf6a;font-weight:600;font-size:0.86rem;flex-wrap:wrap;}
+.vd-pronto-top svg{width:16px;height:16px;}
+.vd-pronto-txt{color:var(--white);font-size:0.85rem;line-height:1.5;margin:8px 0;white-space:pre-wrap;}
