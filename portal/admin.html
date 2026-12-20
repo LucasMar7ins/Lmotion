@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lmotion">
 <link rel="icon" type="image/png" href="../assets/favicon.png">
-<title>Portal Lmotion — Admin</title>
+<title>Portal Lmotion | Admin</title>
 <link rel="stylesheet" href="style.css?v=31">
 <style>
   .msg-config{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;margin-bottom:22px}
@@ -682,7 +682,7 @@
           <textarea id="tConteudo" rows="4"></textarea>
         </div>
         <div class="field">
-          <label>Link (vídeo, arquivo — opcional)</label>
+          <label>Link (vídeo ou arquivo, opcional)</label>
           <input type="text" id="tLink">
         </div>
         <button class="btn" id="btnAddTutorial">Publicar tutorial</button>
@@ -716,7 +716,7 @@
       <label>WhatsApp</label>
       <input type="text" id="clWhatsapp" placeholder="Ex: (32) 99164-6261">
     </div>
-    <p class="meta" style="margin:2px 0 12px;">Combinado com o cliente — opcional, pode preencher depois.</p>
+    <p class="meta" style="margin:2px 0 12px;">Combinado com o cliente. Opcional, pode preencher depois.</p>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
       <div class="field">
         <label>Valor combinado (R$)</label>
@@ -1872,7 +1872,7 @@ function abrirGravacaoModal(uid, gravacaoId) {
   gravModalGravacaoId = gravacaoId;
   const data = g.data.toDate ? g.data.toDate() : new Date(g.data);
 
-  document.getElementById('gdTitulo').textContent = 'Gravação — ' + (c.nome || 'Cliente');
+  document.getElementById('gdTitulo').textContent = 'Gravação: ' + (c.nome || 'Cliente');
   document.getElementById('gdData').textContent = data.getDate() + ' de ' + NOMES_MES[data.getMonth()] + ' de ' + data.getFullYear() + (g.horario ? ' às ' + g.horario : '');
 
   const statusEl = document.getElementById('gdStatusConfirmacao');
@@ -4545,7 +4545,7 @@ let rpAlvoId = null;
 function abrirModalRegistrarPagamento(p) {
   rpAlvoId = p.id;
   const cliente = clientesCache[p.clienteId] || {};
-  document.getElementById('rpTitulo').textContent = 'Registrar pagamento — ' + (cliente.empresa || cliente.nome || 'cliente');
+  document.getElementById('rpTitulo').textContent = 'Registrar pagamento: ' + (cliente.empresa || cliente.nome || 'cliente');
   document.getElementById('rpSub').textContent = 'Vencimento ' + (formatarData(p.vencimento) || 'sem data');
   document.getElementById('rpValor').value = cliente.valorCombinado || '';
   document.getElementById('rpReferencia').value = mesAnoPorExtenso(p.vencimento);
