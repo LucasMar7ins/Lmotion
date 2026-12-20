@@ -923,3 +923,19 @@ html,body{max-width:100%;overflow-x:hidden;}
 .bv-btn{width:100%;padding:13px;font-size:0.92rem;font-weight:600;border-radius:10px;}
 .bv-wa{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:12px;color:#25d366;font-size:0.82rem;font-weight:600;text-decoration:none;}
 .bv-wa svg{width:15px;height:15px;}
+
+/* ===== Visual mais limpo (19/12/2026): sem brilhos e gradientes, roxo mantido nos destaques ===== */
+.shell-glow,.login-glow,.shell-grain,.login-grain{display:none !important;}
+.sidebar{background:rgba(11,11,12,0.7);backdrop-filter:none;}
+.card,.video-mini-card,.material-card,.login-card{background:#141415 !important;backdrop-filter:none !important;box-shadow:none !important;}
+.card,.video-mini-card{border-radius:10px;}
+.video-mini-card::before{display:none;}
+.video-mini-card:hover,.material-card:hover{transform:none;box-shadow:none;border-color:var(--purple-light);}
+.login-logo-wrap img{box-shadow:none;}
+.modal-box{background:#141415 !important;box-shadow:0 10px 30px rgba(0,0,0,0.5) !important;border-radius:12px !important;}
+.hoje-card{background:#141415 !important;border:1px solid rgba(116,21,247,0.45) !important;}
+.vd-sub-icone,.adm-ap-icone{display:none !important;}
+.onb-ic{background:none !important;width:auto;height:auto;margin-bottom:10px;}
+.onb-ic svg{width:22px;height:22px;}
+.hoje-cont{background:none;color:var(--gray);padding:0;}
+.badge{border-radius:6px;}
