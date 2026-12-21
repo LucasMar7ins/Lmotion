@@ -977,3 +977,15 @@ html,body{max-width:100%;overflow-x:hidden;}
 @media(max-width:700px){
   #notifDropdown{left:0;right:auto;width:calc(100vw - 32px);max-width:360px;}
 }
+
+/* Player do vídeo no formato vertical (Reels), proporcional (21/12/2026) */
+#vdModal .vd-player{padding-top:0 !important;height:auto !important;aspect-ratio:9/16;width:min(100%, calc(68vh * 9 / 16));margin:14px auto;background:#000;position:relative;}
+#vdModal .vd-player iframe{position:absolute;inset:0;width:100%;height:100%;}
+.vd-btn-ajuste,.vd-btn-aprovar{white-space:nowrap;}
+@media(max-width:600px){
+  .vd-acoes .btn{font-size:0.88rem;padding:12px 8px;}
+  .vd-btn-ajuste{flex:1 1 0;}
+  .vd-btn-aprovar{flex:1.2 1 0;}
+  .vd-data-box{padding:10px 14px;margin:8px 0 4px;}
+  .vd-data-valor{font-size:1rem;}
+}
