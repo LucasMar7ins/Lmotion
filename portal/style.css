@@ -1009,3 +1009,5 @@ html,body{max-width:100%;overflow-x:hidden;}
 .vd-tela-player{overflow:hidden;}
 .vd-tela-player iframe{width:150% !important;height:150% !important;transform:scale(0.6667);transform-origin:0 0;}
 .vd-tela-x{right:auto;left:12px;}
+/* Tela cheia: respeita a barra do Safari no iPhone (21/12/2026) */
+.vd-tela{inset:auto;top:0;left:0;right:0;height:100vh;height:100dvh;padding:56px 0 calc(14px + env(safe-area-inset-bottom));}
