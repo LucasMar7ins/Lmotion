@@ -1005,3 +1005,7 @@ html,body{max-width:100%;overflow-x:hidden;}
 .vd-tela-x{position:absolute;top:10px;right:12px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.08);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;z-index:2;}
 .vd-tela-x svg{width:18px;height:18px;}
 @media(max-aspect-ratio:9/16){.vd-tela-player{height:auto;width:100vw;}}
+/* Tela cheia: desenha o player do Drive maior e reduz, para os controles ficarem proporcionais; X à esquerda (21/12/2026) */
+.vd-tela-player{overflow:hidden;}
+.vd-tela-player iframe{width:150% !important;height:150% !important;transform:scale(0.6667);transform-origin:0 0;}
+.vd-tela-x{right:auto;left:12px;}
