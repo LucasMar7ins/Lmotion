@@ -2108,10 +2108,14 @@ async function enviarEmailSenha(email) {
 
 // Senha provisória legível (política do projeto: 8+ caracteres, letra minúscula e número).
 // O cliente troca no primeiro acesso.
-function gerarSenhaProvisoria() {
+function gerarSenhaProvisoria(nome) {
+  // Fácil de digitar: primeiro nome (sem acento) + números. Ex: ana48213, renato4821.
+  let base = String(nome || '').trim().split(/\s+/)[0].normalize('NFD').replace(/[^a-zA-Z]/g, '').toLowerCase().slice(0, 10);
+  if (!base) base = 'lmotion';
   const n = new Uint32Array(1);
   crypto.getRandomValues(n);
-  return 'lmotion-' + String(n[0] % 1000000).padStart(6, '0');
+  const digitos = Math.max(4, 8 - base.length);
+  return base + String(n[0] % Math.pow(10, digitos)).padStart(digitos, '0');
 }
 
 function gerarSenhaTemporaria() {
@@ -2138,7 +2142,7 @@ document.getElementById('btnAddCliente').addEventListener('click', async () => {
   try {
     const appSecundario = firebase.apps.find(a => a.name === 'ClienteSecundario') || firebase.initializeApp(firebaseConfig, 'ClienteSecundario');
     const authSecundario = appSecundario.auth();
-    const senhaProvisoria = gerarSenhaProvisoria();
+    const senhaProvisoria = gerarSenhaProvisoria(nome);
     const cred = await authSecundario.createUserWithEmailAndPassword(email, senhaProvisoria);
     const uid = cred.user.uid;
     await authSecundario.signOut();
@@ -2172,20 +2176,13 @@ document.getElementById('btnAddCliente').addEventListener('click', async () => {
 
 // --- BIBLIOTECA DE MENSAGENS DO WHATSAPP (aba Mensagens) ---
 const MSG_PADRAO = {
-  boasVindasAcesso: `Oi, {nome}! Boas-vindas à Lmotion 🎬
+  boasVindasAcesso: `Oi, {nome}! Seu acesso ao portal da Lmotion está pronto.
 
-Acabamos de criar o seu acesso ao nosso portal. É lá que você acompanha os seus vídeos, aprova os conteúdos e vê as datas de gravação.
-
-Seu acesso:
-Portal: {portal}
+Entre em: {portal}
 E-mail: {email}
-Senha provisória: {senha}
+Senha: {senha}
 
-No primeiro acesso, o portal vai pedir para você criar a sua própria senha.
-
-Depois, preencha a aba "Sobre o negócio". Leva uns 5 minutos e é com essas respostas que a gente planeja o seu conteúdo.
-
-Qualquer dúvida, é só chamar aqui!`,
+No primeiro acesso você cria a sua própria senha. Qualquer dúvida, é só me chamar!`,
   boasVindas: `Oi, {nome}! Boas-vindas à Lmotion 🎬
 
 O seu acesso ao nosso portal já está pronto. É lá que você acompanha os seus vídeos, aprova os conteúdos e vê as datas de gravação.
@@ -2265,7 +2262,7 @@ function msgLinkWhatsapp(numeroFormatado, key, vars) {
   return 'https://wa.me/' + numeroFormatado + '?text=' + encodeURIComponent(msgTexto(key, vars));
 }
 
-const MSG_EXEMPLO = { nome: 'Renato', empresa: 'Dr. Renato Carrara', video: '3 erros que atrasam sua recuperação', data: '18/12/2026', horario: '14:00', endereco: 'Estúdio Lmotion', valor: 'R$ 1.000,00', email: 'renato@email.com', senha: 'lmotion-482913' };
+const MSG_EXEMPLO = { nome: 'Renato', empresa: 'Dr. Renato Carrara', video: '3 erros que atrasam sua recuperação', data: '18/12/2026', horario: '14:00', endereco: 'Estúdio Lmotion', valor: 'R$ 1.000,00', email: 'renato@email.com', senha: 'renato4821' };
 
 function renderMensagensAdmin() {
   const lista = document.getElementById('msgLista');

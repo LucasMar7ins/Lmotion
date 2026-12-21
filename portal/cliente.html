@@ -961,7 +961,7 @@ document.getElementById('snSalvar').addEventListener('click', async () => {
   const nova = document.getElementById('snNova').value;
   const erro = document.getElementById('snErro');
   const btn = document.getElementById('snSalvar');
-  if (/^lmotion-\d{6}$/.test(nova)) { erro.textContent = 'Escolha uma senha diferente da provisória.'; return; }
+
   btn.disabled = true;
   btn.textContent = 'Salvando...';
   try {
