@@ -989,3 +989,19 @@ html,body{max-width:100%;overflow-x:hidden;}
   .vd-data-box{padding:10px 14px;margin:8px 0 4px;}
   .vd-data-valor{font-size:1rem;}
 }
+
+/* Capa do vídeo com play da Lmotion + tela cheia (21/12/2026) */
+.vd-capa{position:relative;display:block;width:min(100%, calc(62vh * 9 / 16));aspect-ratio:9/16;margin:14px auto;padding:0;border:1px solid #242426;border-radius:14px;overflow:hidden;cursor:pointer;background:linear-gradient(160deg,#241046 0%,#0d0b12 70%);}
+.vd-capa img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.vd-capa-sombra{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,0.65) 100%);}
+.vd-play{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:var(--purple);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(0,0,0,0.45);transition:transform .15s ease;}
+.vd-play svg{width:28px;height:28px;margin-left:3px;}
+.vd-capa:active .vd-play{transform:scale(0.94);}
+.vd-capa-dica{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:#fff;font-size:0.8rem;font-weight:600;letter-spacing:0.01em;}
+.vd-capa.sem-capa .vd-capa-sombra{display:none;}
+.vd-tela{position:fixed;inset:0;z-index:2500;background:#000;align-items:center;justify-content:center;padding:56px 0 16px;box-sizing:border-box;}
+.vd-tela-player{position:relative;height:100%;max-width:100vw;aspect-ratio:9/16;}
+.vd-tela-player iframe{position:absolute;inset:0;width:100%;height:100%;border:none;}
+.vd-tela-x{position:absolute;top:10px;right:12px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.08);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;z-index:2;}
+.vd-tela-x svg{width:18px;height:18px;}
+@media(max-aspect-ratio:9/16){.vd-tela-player{height:auto;width:100vw;}}
