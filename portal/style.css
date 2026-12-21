@@ -926,7 +926,7 @@ html,body{max-width:100%;overflow-x:hidden;}
 
 /* ===== Visual mais limpo (19/12/2026): sem brilhos e gradientes, roxo mantido nos destaques ===== */
 .shell-glow,.login-glow,.shell-grain,.login-grain{display:none !important;}
-.sidebar{background:rgba(11,11,12,0.7);backdrop-filter:none;}
+.sidebar{background:#0d0b12;backdrop-filter:none;}
 .card,.video-mini-card,.material-card,.login-card{background:#141415 !important;backdrop-filter:none !important;box-shadow:none !important;}
 .card,.video-mini-card{border-radius:10px;}
 .video-mini-card::before{display:none;}
