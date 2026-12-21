@@ -210,7 +210,12 @@ resetForm.addEventListener('submit', async (e) => {
   const email = document.getElementById('resetEmail').value.trim();
 
   try {
-    await auth.sendPasswordResetEmail(email);
+    try {
+      await auth.sendPasswordResetEmail(email, { url: 'https://lmotion.com.br/portal/' });
+    } catch (e1) {
+      if (e1 && e1.code && /continue-uri|unauthorized-domain/.test(e1.code)) await auth.sendPasswordResetEmail(email);
+      else throw e1;
+    }
   } catch (err) {
     if (err.code === 'auth/invalid-email') {
       resetErrorMsg.textContent = 'Digite um email válido.';

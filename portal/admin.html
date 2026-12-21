@@ -2093,6 +2093,17 @@ document.getElementById('clWhatsapp').addEventListener('input', (e) => {
   e.target.value = out;
 });
 
+// Envia o e-mail de criação de senha. Depois de criar a senha, o Firebase mostra
+// um botão "Continuar" que leva para o login do portal.
+async function enviarEmailSenha(email) {
+  try {
+    await auth.sendPasswordResetEmail(email, { url: 'https://lmotion.com.br/portal/' });
+  } catch (e) {
+    if (e && e.code && /continue-uri|unauthorized-domain/.test(e.code)) await auth.sendPasswordResetEmail(email);
+    else throw e;
+  }
+}
+
 function gerarSenhaTemporaria() {
   return Math.random().toString(36).slice(-10) + 'Aa1!';
 }
@@ -2127,7 +2138,7 @@ document.getElementById('btnAddCliente').addEventListener('click', async () => {
       dataCriacao: firebase.firestore.FieldValue.serverTimestamp()
     }, { merge: true });
 
-    await auth.sendPasswordResetEmail(email);
+    await enviarEmailSenha(email);
 
     document.getElementById('clNome').value = '';
     document.getElementById('clEmpresa').value = '';
@@ -2155,9 +2166,10 @@ const MSG_PADRAO = {
 
 Acabamos de criar o seu acesso ao nosso portal. É lá que você acompanha os seus vídeos, aprova os conteúdos e vê as datas de gravação.
 
-1. Você vai receber um e-mail para criar a sua senha (confere também a caixa de spam).
-2. Depois é só entrar em {portal}
-3. Preencha a aba "Sobre o negócio". Leva uns 5 minutos e é com essas respostas que a gente planeja o seu conteúdo.
+1. Você vai receber um e-mail com o assunto "Redefinir a senha do app Lmotion". É por ele que você cria a sua senha (se não achar, confere no spam).
+2. O link do e-mail vale por pouco tempo. Se vencer, é só entrar no portal e tocar em "Esqueci minha senha".
+3. Com a senha criada, entre em {portal}
+4. Preencha a aba "Sobre o negócio". Leva uns 5 minutos e é com essas respostas que a gente planeja o seu conteúdo.
 
 Qualquer dúvida, é só chamar aqui!`,
   pedidoNegocio: `Oi, {nome}! Para a gente planejar o seu conteúdo do jeito certo, falta só você preencher a aba "Sobre o negócio" no portal. Leva uns 5 minutos 😉
@@ -2378,7 +2390,7 @@ document.getElementById('btnAddDesigner').addEventListener('click', async () => 
       dataCriacao: firebase.firestore.FieldValue.serverTimestamp()
     }, { merge: true });
 
-    await auth.sendPasswordResetEmail(email);
+    await enviarEmailSenha(email);
 
     document.getElementById('dsNome').value = '';
     document.getElementById('dsEmail').value = '';
