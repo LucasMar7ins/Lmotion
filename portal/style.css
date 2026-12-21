@@ -939,3 +939,36 @@ html,body{max-width:100%;overflow-x:hidden;}
 .onb-ic svg{width:22px;height:22px;}
 .hoje-cont{background:none;color:var(--gray);padding:0;}
 .badge{border-radius:6px;}
+
+/* ===== Criar senha no primeiro acesso (20/12/2026) ===== */
+.sn-box{width:380px;padding:24px 22px 20px;}
+.sn-logo{width:44px;height:44px;border-radius:50%;display:block;margin-bottom:14px;}
+.sn-box h3{font-size:1.1rem !important;margin-bottom:6px !important;}
+.sn-box > p{margin-bottom:18px !important;}
+.sn-label{display:block;font-size:0.76rem;color:var(--gray);margin:0 0 6px;}
+.sn-campo{position:relative;margin-bottom:14px;}
+.sn-campo input{width:100%;box-sizing:border-box;background:var(--black);border:1px solid var(--border);border-radius:9px;padding:12px 44px 12px 12px;color:var(--white);font-family:inherit;font-size:16px;}
+.sn-campo input:focus{outline:none;border-color:var(--purple);}
+.sn-olho{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;background:none;border:none;color:var(--gray);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;}
+.sn-olho svg{width:18px;height:18px;}
+.sn-regras{list-style:none;padding:0;margin:2px 0 14px;}
+.sn-regras li{font-size:0.78rem;color:var(--gray);padding:3px 0 3px 22px;position:relative;}
+.sn-regras li::before{content:"";position:absolute;left:4px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;border:1.5px solid #555;}
+.sn-regras li.ok{color:var(--white);}
+.sn-regras li.ok::before{background:var(--green,#3ecf6a);border-color:var(--green,#3ecf6a);}
+.sn-erro{color:var(--red);font-size:0.8rem;line-height:1.45;min-height:0;margin-bottom:10px;}
+.sn-erro:empty{display:none;}
+.sn-btn{width:100%;padding:13px;font-size:0.92rem;font-weight:600;border-radius:10px;}
+.sn-btn:disabled{opacity:0.45;cursor:not-allowed;}
+.cad-sucesso > *:not(#clienteMsg){display:none !important;}
+.cad-sucesso #clienteMsg{margin:0;color:var(--white);}
+.cad-ok-titulo{font-size:1.08rem;font-weight:700;color:var(--white);margin-bottom:4px;}
+.cad-ok-sub{font-size:0.84rem;color:var(--gray);line-height:1.5;margin-bottom:16px;font-weight:400;}
+.cad-ok-dados{background:var(--black);border:1px solid var(--border);border-radius:10px;padding:4px 14px;margin-bottom:16px;}
+.cad-ok-dados div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.06);}
+.cad-ok-dados div:last-child{border-bottom:none;}
+.cad-ok-dados span{font-size:0.76rem;color:var(--gray);font-weight:400;}
+.cad-ok-dados strong{font-size:0.88rem;color:var(--white);word-break:break-all;text-align:right;}
+.cad-ok-wa{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;padding:13px;border-radius:10px;background:#25d366;color:#0b1f12;font-weight:700;font-size:0.9rem;text-decoration:none;margin-bottom:10px;}
+.cad-ok-wa svg{width:17px;height:17px;}
+.cad-ok-fechar{width:100%;padding:12px;}

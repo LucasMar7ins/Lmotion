@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Lmotion">
 <link rel="icon" type="image/png" href="../assets/favicon.png">
 <title>Portal Lmotion | Cliente</title>
-<link rel="stylesheet" href="style.css?v=32">
+<link rel="stylesheet" href="style.css?v=33">
 </head>
 <body>
 
@@ -485,6 +485,25 @@
   </div>
 </div>
 
+<div class="modal-overlay" id="senhaModal" style="display:none;z-index:1600;">
+  <div class="modal-box sn-box">
+    <img class="sn-logo" src="assets/logo.png" alt="Lmotion">
+    <h3>Crie a sua senha</h3>
+    <p>Você entrou com a senha provisória. Antes de começar, crie uma senha só sua.</p>
+    <label class="sn-label" for="snNova">Nova senha</label>
+    <div class="sn-campo"><input type="password" id="snNova" autocomplete="new-password"><button type="button" class="sn-olho" data-alvo="snNova" aria-label="Mostrar senha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+    <label class="sn-label" for="snConfirma">Repita a nova senha</label>
+    <div class="sn-campo"><input type="password" id="snConfirma" autocomplete="new-password"><button type="button" class="sn-olho" data-alvo="snConfirma" aria-label="Mostrar senha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+    <ul class="sn-regras">
+      <li id="snR1">Pelo menos 8 caracteres</li>
+      <li id="snR2">Pelo menos uma letra minúscula e um número</li>
+      <li id="snR3">As duas senhas iguais</li>
+    </ul>
+    <div class="sn-erro" id="snErro"></div>
+    <button class="btn sn-btn" id="snSalvar" disabled>Salvar e continuar</button>
+  </div>
+</div>
+
 <div class="modal-overlay" id="bvModal" style="display:none;z-index:1500;">
   <div class="modal-box bv-box">
     <div class="bv-topo">
@@ -903,9 +922,65 @@ function onbIniciar(dados) {
   onbGravacoes = gravacoesDoCliente(dados);
   onbHabilitado = true;
   navReverTour.style.display = 'block';
-  if (!onbFlag('tourVisto')) setTimeout(bvAbrir, 700);
+  if (dados && dados.senhaProvisoria && !onbFlag('senhaCriada')) snAbrir();
+  else if (!onbFlag('tourVisto')) setTimeout(bvAbrir, 700);
   onbRender();
 }
+
+// --- Criar a própria senha no primeiro acesso (20/12/2026) ---
+function snValidar() {
+  const a = document.getElementById('snNova').value;
+  const b = document.getElementById('snConfirma').value;
+  const r1 = a.length >= 8;
+  const r2 = /[a-z]/.test(a) && /[0-9]/.test(a);
+  const r3 = a.length > 0 && a === b;
+  document.getElementById('snR1').classList.toggle('ok', r1);
+  document.getElementById('snR2').classList.toggle('ok', r2);
+  document.getElementById('snR3').classList.toggle('ok', r3);
+  document.getElementById('snSalvar').disabled = !(r1 && r2 && r3);
+  return r1 && r2 && r3;
+}
+function snAbrir() {
+  document.getElementById('snErro').textContent = '';
+  snValidar();
+  document.getElementById('senhaModal').style.display = 'flex';
+}
+['snNova', 'snConfirma'].forEach(id => document.getElementById(id).addEventListener('input', () => {
+  document.getElementById('snErro').textContent = '';
+  snValidar();
+}));
+document.querySelectorAll('.sn-olho').forEach(b => b.addEventListener('click', () => {
+  const inp = document.getElementById(b.dataset.alvo);
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}));
+document.getElementById('snConfirma').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && snValidar()) document.getElementById('snSalvar').click();
+});
+document.getElementById('snSalvar').addEventListener('click', async () => {
+  if (!snValidar()) return;
+  const nova = document.getElementById('snNova').value;
+  const erro = document.getElementById('snErro');
+  const btn = document.getElementById('snSalvar');
+  if (/^lmotion-\d{6}$/.test(nova)) { erro.textContent = 'Escolha uma senha diferente da provisória.'; return; }
+  btn.disabled = true;
+  btn.textContent = 'Salvando...';
+  try {
+    await auth.currentUser.updatePassword(nova);
+    onbSalvar({ senhaCriada: true });
+    document.getElementById('senhaModal').style.display = 'none';
+    document.getElementById('snNova').value = '';
+    document.getElementById('snConfirma').value = '';
+    showToast('Senha criada');
+    if (!onbFlag('tourVisto')) setTimeout(bvAbrir, 400);
+  } catch (e) {
+    if (e.code === 'auth/requires-recent-login') erro.textContent = 'Por segurança, saia e entre de novo com a senha provisória para criar a sua.';
+    else if (e.code === 'auth/password-does-not-meet-requirements' || e.code === 'auth/weak-password') erro.textContent = 'Essa senha não atende aos requisitos. Use pelo menos 8 caracteres, com letra minúscula e número.';
+    else erro.textContent = 'Não foi possível salvar. Verifique sua conexão e tente de novo.';
+  } finally {
+    btn.textContent = 'Salvar e continuar';
+    snValidar();
+  }
+});
 
 // --- Sobre o negócio (briefing) ---
 const SECOES_NEGOCIO = [
