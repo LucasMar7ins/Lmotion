@@ -972,3 +972,8 @@ html,body{max-width:100%;overflow-x:hidden;}
 .cad-ok-wa{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;padding:13px;border-radius:10px;background:#25d366;color:#0b1f12;font-weight:700;font-size:0.9rem;text-decoration:none;margin-bottom:10px;}
 .cad-ok-wa svg{width:17px;height:17px;}
 .cad-ok-fechar{width:100%;padding:12px;}
+
+/* Notificações do cliente no celular: abre para a direita, dentro da tela (21/12/2026) */
+@media(max-width:700px){
+  #notifDropdown{left:0;right:auto;width:calc(100vw - 32px);max-width:360px;}
+}

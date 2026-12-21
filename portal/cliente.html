@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Lmotion">
 <link rel="icon" type="image/png" href="../assets/favicon.png">
 <title>Portal Lmotion | Cliente</title>
-<link rel="stylesheet" href="style.css?v=33">
+<link rel="stylesheet" href="style.css?v=34">
 </head>
 <body>
 
@@ -647,6 +647,7 @@ window.addEventListener('beforeunload', (e) => {
 
 function saudacaoPorHorario() {
   const h = new Date().getHours();
+  if (h < 5) return 'Boa noite';
   if (h < 12) return 'Bom dia';
   if (h < 18) return 'Boa tarde';
   return 'Boa noite';
